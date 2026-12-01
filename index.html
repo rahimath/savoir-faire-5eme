@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savoir-faire • 5ème</title>
+
+<!-- Google Analytics — remplace G-XXXXXXXXXX par ton vrai ID de mesure -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XQ4DN592LC');
+</script>
+
+
+<!-- KaTeX : police Computer Modern (= LaTeX standard), synchrone et très rapide -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+        onload="window._katexReady=true; if(window._katexQueue){window._katexQueue.forEach(f=>f()); window._katexQueue=[];}"></script>
+
+<!-- marked.js pour le Markdown dans les corrections -->
+<script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{--bg:#faf9f6;--paper:#fff;--ink:#1c1b19;--soft:#5d5a53;--faint:#a9a59b;--line:#e4e1d9;--accent:#2f3fc4;--accent-soft:#e8eafb;--ok:#1f7a4f;--ok-soft:#dff3e8;--mid:#b9770e;--mid-soft:#fbefd5;--ko:#b3402f;--ko-soft:#f8e1dc;--w:300px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+code{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--accent)}
+#side{position:fixed;inset:0 auto 0 0;width:var(--w);background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:50;transition:transform .5s cubic-bezier(.4,0,.2,1);will-change:transform}
+.brand{display:flex;align-items:center;gap:10px;padding:22px 20px 14px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font:italic 600 1.1rem Lora,serif}
+.brand b{font:600 1.05rem Lora,serif}.brand small{display:block;font-size:.7rem;color:var(--soft);font-weight:400;font-family:'DM Sans'}
+.nav-top{padding:0 12px}
+.nav-link{display:block;padding:9px 10px;border-radius:8px;font-size:.88rem;font-weight:500;color:var(--soft)}
+.nav-link:hover{background:var(--bg)}.nav-link.on{background:var(--accent-soft);color:var(--accent)}
+#q-search{margin:10px 12px 6px;width:calc(100% - 24px);padding:9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.85rem;background:var(--bg)}
+#q-search:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+#nav{flex:1;overflow-y:auto;padding:6px 12px 16px}
+.ch-t{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:.82rem;font-weight:500}
+.ch-t:hover{background:var(--bg)}.ch-t.on{color:var(--accent)}
+.ch-t b{width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font:500 .65rem 'DM Mono',monospace;flex:none}
+.ch-t span{flex:1}.ch-t em{font:normal .68rem 'DM Mono',monospace;color:var(--faint)}
+.sk{display:none;padding:2px 0 8px 14px}.ch.open .sk{display:block}
+.sk-i{display:flex;align-items:baseline;gap:7px;padding:6px 8px;border-radius:6px;font-size:.78rem;color:var(--soft);line-height:1.35}
+.sk-i:hover{background:var(--bg)}.sk-i.on{background:var(--accent-soft);color:var(--ink)}.sk-i.hide,.ch.hide{display:none}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--faint);flex:none;position:relative;top:-1px}
+.dot.s{background:var(--ok);border-color:var(--ok)}.dot.a{background:var(--mid);border-color:var(--mid)}.dot.n{background:var(--ko);border-color:var(--ko)}
+.side-foot{padding:12px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-size:.85rem;font-weight:500;transition:background .15s}
+.btn:hover:not(:disabled){background:var(--bg)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.pri{background:var(--ink);color:#fff}.btn.pri:hover:not(:disabled){background:#38362f}
+.btn.wide{width:100%}
+#top{display:none}
+main{margin-left:var(--w);padding:48px 40px 80px;transition:margin-left .5s cubic-bezier(.4,0,.2,1)}
+#view{max-width:720px;margin:0 auto}
+h1{font:600 1.7rem/1.25 Lora,serif;letter-spacing:-.01em;margin:6px 0 8px}
+h2{font:500 .72rem 'DM Sans';text-transform:uppercase;letter-spacing:.09em;color:var(--soft);margin:34px 0 10px}
+.lead{color:var(--soft);line-height:1.6;font-size:.95rem}
+.crumb{font-size:.78rem;color:var(--soft)}.crumb a:hover{color:var(--accent)}
+.meta{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--soft);margin-bottom:22px;flex-wrap:wrap}
+.hist{display:inline-flex;gap:4px;margin-left:10px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:.92rem;line-height:1.4;transition:border-color .15s}
+.row:hover{border-color:var(--accent)}.row span{flex:1}.row small{color:var(--soft);font-size:.74rem;white-space:nowrap}
+.chip{font-size:.7rem;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--bg);color:var(--faint);white-space:nowrap}
+.chip.s{background:var(--ok-soft);color:var(--ok)}.chip.a{background:var(--mid-soft);color:var(--mid)}.chip.n{background:var(--ko-soft);color:var(--ko)}
+.empty{color:var(--soft);font-size:.88rem;padding:6px 2px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lab{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;font-weight:500;color:var(--soft);margin-bottom:14px}
+.lab.ok{color:var(--ok)}
+.pane{padding:30px 36px}
+#question-text,#answer-text{font-family:Lora,serif;font-size:1.05rem;line-height:1.8}
+#question-text p,#answer-text p{margin-bottom:.4em}#question-text ul,#question-text ol,#answer-text ul,#answer-text ol{padding-left:1.5em;margin:.4em 0 .65em}
+#answer-text li{margin-bottom:.4em}#answer-text strong{font-weight:600;color:var(--ok)}
+#answer-text h3{font-size:1rem;font-weight:600;color:var(--ok);margin:.8em 0 .3em}
+#ans{display:none;border-top:1px solid var(--line);background:#f6fbf8}#ans.on{display:block}
+.eval{margin-top:26px;padding-top:20px;border-top:1px dashed var(--line);font-family:'DM Sans',sans-serif}
+.eval p{font-weight:500;font-size:.92rem;margin-bottom:10px}
+.eval .opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{padding:9px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-size:.85rem;font-weight:500}
+.opt:hover:not(:disabled){border-width:1.5px}.opt:disabled{cursor:default}
+.opt.s:hover,.opt.s.sel{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opt.a:hover,.opt.a.sel{border-color:var(--mid);background:var(--mid-soft);color:var(--mid)}
+.opt.n:hover,.opt.n.sel{border-color:var(--ko);background:var(--ko-soft);color:var(--ko)}
+.opt:disabled:not(.sel){opacity:.45}
+#done{font-weight:400!important;color:var(--soft);font-size:.82rem!important;margin:10px 0 0!important}
+.actions{display:flex;gap:10px;padding:18px 36px;border-top:1px solid var(--line);background:var(--bg);flex-wrap:wrap}
+.actions .push{margin-left:auto}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:22px;font-size:.82rem;color:var(--soft)}.pn a:hover{color:var(--accent)}
+.error-box{background:#fff5f5;border:1px solid #f5c2c2;border-radius:10px;padding:14px 18px;font:.85rem 'DM Sans';color:var(--ko)}
+.note{margin-top:34px;font-size:.78rem;color:var(--faint);line-height:1.6}
+#collapse{position:fixed;top:20px;left:calc(var(--w) - 46px);z-index:60;width:34px;height:34px;border:0;background:none;border-radius:8px;color:var(--soft);display:grid;place-items:center;transition:left .5s cubic-bezier(.4,0,.2,1),background .15s}
+#collapse:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+#collapse svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav-today{display:flex;justify-content:space-between;align-items:center}
+#nav-today small{font:400 .75rem 'DM Mono',monospace;color:var(--faint)}#nav-today.on small{color:var(--accent)}
+.ch-t.on b{background:var(--accent);border-color:var(--accent);color:#fff}
+.list{border-top:1px solid var(--line)}
+.list .row{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:0;padding:14px 4px}
+.list .row:hover{border-color:var(--line);background:rgba(0,0,0,.02)}
+.list .chip{border:1px solid #e4e1d9}.list .chip.s{border-color:#c3e3d2}.list .chip.a{border-color:#f1dcae}.list .chip.n{border-color:#eec6bd}
+@media(min-width:821px){body.collapsed #side{transform:translateX(-100%)}body.collapsed main{margin-left:0}body.collapsed #collapse{left:14px}}
+@media(max-width:820px){#collapse{display:none}}
+@media(max-width:820px){
+ #side{transform:translateX(-100%)}body.menu #side{transform:none;box-shadow:4px 0 24px rgba(0,0,0,.15)}
+ #top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;margin-left:0}
+ #top button{border:1px solid var(--line);background:var(--paper);border-radius:8px;width:36px;height:36px;font-size:1.1rem}
+ main{margin-left:0;padding:26px 16px 60px}.pane{padding:24px 20px}.actions{padding:16px 20px}}
+</style>
+</head>
+<body>
+<div id="top"><button onclick="document.body.classList.toggle('menu')" aria-label="Menu">☰</button><b style="font:600 1rem Lora,serif">Savoir-faire · 5ème</b></div>
+<button id="collapse" onclick="document.body.classList.toggle('collapsed')" aria-label="Afficher ou masquer le menu" title="Afficher / masquer le menu"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><line x1="9.5" y1="4.5" x2="9.5" y2="19.5"/></svg></button>
+<aside id="side">
+  <a class="brand" href="#aujourdhui"><span class="logo">5</span><b>Savoir-faire<small>5ème</small></b></a>
+  <div class="nav-top"><a class="nav-link" id="nav-today" href="#aujourdhui"><span>Aujourd’hui</span><small id="date"></small></a></div>
+  <input id="q-search" type="search" placeholder="Chercher un savoir-faire…" autocomplete="off">
+  <div id="nav"></div>
+  <div class="side-foot"><button class="btn wide" onclick="randomSkill()">Au hasard</button></div>
+</aside>
+<main><div id="view"></div></main>
+<script>
+
+// ── KATEX RENDER ─────────────────────────────────────────────────────────────
+// KaTeX = Computer Modern (police LaTeX standard), synchrone, instantané.
+function renderKatex(el) {
+  function doRender() {
+    try {
+      renderMathInElement(el, {
+        delimiters: [
+          {left:'$$', right:'$$', display:true},
+          {left:'$',  right:'$',  display:false},
+        ],
+        throwOnError: false,
+        strict: false,
+      });
+    } catch(e) {}
+  }
+  if (window._katexReady) {
+    doRender();
+  } else {
+    window._katexQueue = window._katexQueue || [];
+    window._katexQueue.push(doRender);
+  }
+}
+
+function renderContent(rawText, el) {
+  if (!rawText) { el.innerHTML = ''; return; }
+  const stash = [];
+  const uid = () => `@@M${stash.length - 1}@@`;
+  let s = rawText
+    .replace(/<svg[\s\S]*?<\/svg>/g, m => { stash.push(m); return uid(); })
+    .replace(/<div[\s\S]*?<\/div>/g, m => { stash.push(m); return uid(); })
+    .replace(/\$\$([\s\S]*?)\$\$/g,  m => { stash.push(m); return uid(); })
+    .replace(/(?<!\$)\$(?!\$)((?:[^$\\]|\\[\s\S])+?)\$(?!\$)/g, m => { stash.push(m); return uid(); });
+  let html = marked.parse(s);
+  html = html.replace(/@@M(\d+)@@/g, (_, i) => stash[i]);
+  el.innerHTML = html;
+  renderKatex(el);
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function pick(arr)  { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(a) { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+function frac(n, d) { return `\\dfrac{${n}}{${d}}`; }
+function pgcd(a, b) { a=Math.abs(a); b=Math.abs(b); while(b){[a,b]=[b,a%b];} return a; }
+function simplFrac(n, d) { const g=pgcd(n,d); return g>1 ? frac(n/g,d/g) : frac(n,d); }
+function ppcm(a, b) { return (a*b)/pgcd(a,b); }
+
+function makeTriangleSVG(A, B, C, labels) {
+  const svgW = 340, svgH = 240;
+  const pad = 44;
+
+  const pts = [A, B, C];
+  const minX = Math.min(...pts.map(p => p.x));
+  const maxX = Math.max(...pts.map(p => p.x));
+  const minY = Math.min(...pts.map(p => p.y));
+  const maxY = Math.max(...pts.map(p => p.y));
+
+  const scaleX = (svgW - 2 * pad) / Math.max(maxX - minX, 0.01);
+  const scaleY = (svgH - 2 * pad) / Math.max(maxY - minY, 0.01);
+  const scale = Math.min(scaleX, scaleY);
+
+  const cx = (svgW - (maxX - minX) * scale) / 2;
+  const cy = (svgH - (maxY - minY) * scale) / 2;
+
+  const tx = p => cx + (p.x - minX) * scale;
+  const ty = p => svgH - (cy + (p.y - minY) * scale);
+
+  const sA = { x: tx(A), y: ty(A) };
+  const sB = { x: tx(B), y: ty(B) };
+  const sC = { x: tx(C), y: ty(C) };
+
+  const fmt = n => {
+    if (n == null) return '';
+    if (Number.isInteger(n)) return `${n}`;
+    return `${n.toFixed(1).replace('.', ',')}`;
+  };
+
+  const sideLabel = (p1, p2, p3, text, color) => {
+    // p3 = le troisième sommet (pour savoir de quel côté est l'intérieur)
+    if (text == null) return '';
+    const mx = (p1.x + p2.x) / 2;
+    const my = (p1.y + p2.y) / 2;
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (angle > 90 || angle < -90) angle += 180;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    // Normale unitaire
+    let nx = -dy / len;
+    let ny = dx / len;
+    // Vérifier que le décalage va vers l'extérieur (opposé à p3)
+    const toP3x = p3.x - mx;
+    const toP3y = p3.y - my;
+    if (nx * toP3x + ny * toP3y > 0) { nx = -nx; ny = -ny; }
+    const dist = 14;
+    return `<text x="${mx + nx*dist}" y="${my + ny*dist}" text-anchor="middle" dominant-baseline="middle"
+      font-family="Lora,serif" font-size="11" fill="${color}"
+      transform="rotate(${angle}, ${mx + nx*dist}, ${my + ny*dist})">${text}</text>`;
+  };
+
+  // Arc d'angle
+  const makeArc = (vertex, p1, p2, r, label) => {
+    const a1 = Math.atan2(p1.y - vertex.y, p1.x - vertex.x);
+    const a2 = Math.atan2(p2.y - vertex.y, p2.x - vertex.x);
+    let diff = a2 - a1;
+    while (diff > Math.PI) diff -= 2 * Math.PI;
+    while (diff < -Math.PI) diff += 2 * Math.PI;
+    const end = a1 + diff;
+    const x1 = vertex.x + r * Math.cos(a1);
+    const y1 = vertex.y + r * Math.sin(a1);
+    const x2 = vertex.x + r * Math.cos(end);
+    const y2 = vertex.y + r * Math.sin(end);
+    const largeArc = Math.abs(diff) > Math.PI ? 1 : 0;
+    const sweep = diff > 0 ? 1 : 0;
+    const midAngle = a1 + diff / 2;
+    const labelR = r + 14;
+    const lx = vertex.x + labelR * Math.cos(midAngle);
+    const ly = vertex.y + labelR * Math.sin(midAngle);
+    return `
+      <path d="M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} ${sweep} ${x2} ${y2}"
+        fill="none" stroke="#2a6496" stroke-width="1"/>
+      ${label != null ? `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle"
+        font-family="Lora,serif" font-size="10" fill="#2a6496">${fmt(label)}°</text>` : ''}
+    `;
+  };
+
+  // Labels des sommets décalés vers l'extérieur
+  const centroid = { x: (sA.x + sB.x + sC.x) / 3, y: (sA.y + sB.y + sC.y) / 3 };
+  const labelOffset = (pt, dist = 16) => {
+    const dx = pt.x - centroid.x, dy = pt.y - centroid.y;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    return { x: pt.x + dx / len * dist, y: pt.y + dy / len * dist };
+  };
+
+  const lA = labelOffset(sA);
+  const lB = labelOffset(sB);
+  const lC = labelOffset(sC);
+
+  let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg"
+    style="max-width:100%; display:block; margin:12px auto; background:#fdfbf7; border:1.5px solid #ddd8cf; border-radius:10px;">`;
+
+  svg += `<polygon points="${sA.x},${sA.y} ${sB.x},${sB.y} ${sC.x},${sC.y}"
+    fill="none" stroke="#1a1714" stroke-width="1.5"/>`;
+
+  // Rayon de l'arc inversement proportionnel à l'angle : petit angle = grand arc
+  const arcRadius = (angleDeg) => {
+    if (angleDeg == null) return 18;
+    if (angleDeg <= 25)  return 35;
+    if (angleDeg <= 35)  return 32;
+    if (angleDeg <= 55)  return 28;
+    if (angleDeg <= 80)  return 23;
+    if (angleDeg <= 110) return 19;
+    return 17;
+  };
+
+  if (labels.angleA != null) svg += makeArc(sA, sB, sC, arcRadius(labels.angleA), labels.angleA);
+  if (labels.angleB != null) svg += makeArc(sB, sA, sC, arcRadius(labels.angleB), labels.angleB);
+  if (labels.angleC != null) svg += makeArc(sC, sA, sB, arcRadius(labels.angleC), labels.angleC);
+
+  if (labels.AB != null) svg += sideLabel(sA, sB, sC, `${fmt(labels.AB)} cm`, '#c0392b');
+  if (labels.BC != null) svg += sideLabel(sB, sC, sA, `${fmt(labels.BC)} cm`, '#c0392b');
+  if (labels.AC != null) svg += sideLabel(sA, sC, sB, `${fmt(labels.AC)} cm`, '#c0392b');
+
+  const ptStyle = `font-family="Lora,serif" font-size="13" font-weight="600" fill="#1a1714" text-anchor="middle" dominant-baseline="middle" font-style="italic"`;
+  svg += `<text x="${lA.x}" y="${lA.y}" ${ptStyle}>A</text>`;
+  svg += `<text x="${lB.x}" y="${lB.y}" ${ptStyle}>B</text>`;
+  svg += `<text x="${lC.x}" y="${lC.y}" ${ptStyle}>C</text>`;
+
+  svg += `</svg>`;
+  return svg;
+}
+
+// ── GENERATORS ────────────────────────────────────────────────────────────────
+// Each returns { question:string, correction:string }
+// Both are pure Markdown+LaTeX strings, no API needed.
+const G = {};
+
+G[11] = () => {
+  const b = rand(3, 12);
+  const q = rand(10, Math.floor(999 / b));
+  const r = rand(0, b - 1);
+  const a = b * q + r;
+
+  return {
+    question: `Effectuer la division euclidienne de $${a}$ par $${b}$`,
+    correction: `On cherche combien de fois il y a $${b}$ dans $${a}$ :\n\n$$${a} = ${b} \\times ${q} + ${r}$$`
+  };
+};
+
+G[12] = () => {
+  const qType = pick([1, 2]);
+  const isTrue = Math.random() < 0.5;
+
+  const n2 = rand(3, 12);
+  const k = rand(3, 12);
+  const trueN1 = n2 * k;
+  const offset = pick([1, -1, 2, -2]);
+  const falseN1 = trueN1 + offset;
+  const n1 = isTrue ? trueN1 : falseN1;
+
+  let question, correction;
+
+  if (qType === 1) {
+    // "(n1) est-il un multiple de (n2) ?"
+    question = `$${n1}$ est-il un multiple de $${n2}$ ?`;
+    if (isTrue) {
+      correction = `On a : $${n1} = ${n2} \\times ${k}$\n\nDonc, $${n1}$ est un multiple de $${n2}$`;
+    } else {
+      correction = `$${n1}$ n'est pas dans la table de $${n2}$\n\nDonc, $${n1}$ n'est pas un multiple de $${n2}$`;
+    }
+  } else {
+    // "(n2) est-il un diviseur de (n1) ?"
+    question = `$${n2}$ est-il un diviseur de $${n1}$ ?`;
+    if (isTrue) {
+      correction = `On a : $${n1} = ${n2} \\times ${k}$\n\nDonc, $${n2}$ est un diviseur de $${n1}$`;
+    } else {
+      correction = `$${n1}$ n'est pas dans la table de $${n2}$\n\nDonc, $${n2}$ n'est pas un diviseur de $${n1}$`;
+    }
+  }
+
+  return { question, correction };
+};
+
+G[13] = () => {
+  // Nombres composés entre 6 et 144, pondérés selon le nombre de diviseurs
+  const candidates = [];
+  for (let n = 6; n <= 144; n++) {
+    const divs = [];
+    for (let i = 1; i <= n; i++) { if (n % i === 0) divs.push(i); }
+    if (divs.length >= 4) { // au moins 3 diviseurs autres que 1 et n
+      const weight = divs.length >= 10 ? 5 : divs.length >= 7 ? 3 : 1;
+      for (let w = 0; w < weight; w++) candidates.push({n, divs});
+    }
+  }
+
+  const small = candidates.filter(c => c.n <= 100);
+  const large = candidates.filter(c => c.n > 100);
+  const pool = Math.random() < 0.7 ? small : large;
+  const {n, divs} = pick(pool);
+
+  // Construire les paires de multiplication (a × b avec a <= b)
+  const pairs = [];
+  for (let i = 0; i < divs.length; i++) {
+    const a = divs[i], b = n / a;
+    if (a <= b) pairs.push([a, b]);
+  }
+
+  const multLines = pairs.map(([a, b]) => `$${n} = ${a} \\times ${b}$`).join('\n\n');
+  const divisorsList = divs.join(', ');
+
+  return {
+    question: `Donner la liste de tous les diviseurs de $${n}$`,
+    correction: `On cherche les multiplications d'entiers égales à $${n}$ :\n\n${multLines}\n\nDonc, les diviseurs de $${n}$ sont : $${divisorsList}$`
+  };
+};
+
+G[14] = () => {
+  const d = pick([2, 3, 5, 9, 10]);
+  const isTrue = Math.random() < 0.5;
+
+  // 50 % de nombres à 4 chiffres, 50 % de nombres à 5 chiffres
+  const nbDigits = pick([4, 5]);
+  const lo = nbDigits === 4 ? 1000 : 10000;
+  const hi = nbDigits === 4 ? 9999 : 99999;
+
+  let n;
+  do {
+    n = rand(lo, hi);
+  } while ((n % d === 0) !== isTrue);
+
+  const fmt = n => {
+    const s = String(n);
+    if (s.length <= 3) return s;
+    const right = s.slice(-3);
+    const left  = s.slice(0, s.length - 3);
+    return `${left}\\,${right}`;
+  };
+
+  const digits = [...String(n)].map(Number);
+  const sumDigits = digits.reduce((s, x) => s + x, 0);
+  const unite = n % 10;
+
+  const criteres = {
+    2:  `Un entier est divisible par $2$ si son chiffre des unités est $0, 2, 4, 6$ ou $8$`,
+    3:  `Un entier est divisible par $3$ si la somme de ses chiffres est divisible par $3$`,
+    5:  `Un entier est divisible par $5$ si son chiffre des unités est $0$ ou $5$`,
+    9:  `Un entier est divisible par $9$ si la somme de ses chiffres est divisible par $9$`,
+    10: `Un entier est divisible par $10$ si son chiffre des unités est $0$`,
+  };
+
+  let justif;
+  if (d === 2 || d === 5 || d === 10) {
+    justif = `Le chiffre des unités de $${fmt(n)}$ est $${unite}$`;
+  } else {
+    const sumExpr = digits.join(' + ');
+    const divOrNot = isTrue ? `qui est divisible par $${d}$` : `qui n'est pas divisible par $${d}$`;
+    justif = `La somme des chiffres de $${fmt(n)}$ est : $${sumExpr} = ${sumDigits}$, ${divOrNot}`;
+  }
+
+  const conclusion = isTrue
+    ? `Donc, $${fmt(n)}$ est divisible par $${d}$`
+    : `Donc, $${fmt(n)}$ n'est pas divisible par $${d}$`;
+
+  return {
+    question: `Le nombre $${fmt(n)}$ est-il divisible par $${d}$ ? Utiliser le critère de divisibilité.`,
+    correction: `${criteres[d]}\n\n${justif}\n\n${conclusion}`
+  };
+};
+
+G[21] = () => {
+  const type = pick([1, 2, 3]);
+
+  if (type === 1) {
+    // Symétrique d'un point par rapport à une droite horizontale ou verticale
+    const x = rand(-5, 5), y = rand(-5, 5);
+    const axeType = pick(['horizontale', 'verticale']);
+    const val = rand(-3, 3);
+    let symX, symY, axeStr;
+    if (axeType === 'horizontale') {
+      axeStr = `y = ${val}`;
+      symX = x; symY = 2 * val - y;
+    } else {
+      axeStr = `x = ${val}`;
+      symX = 2 * val - x; symY = y;
+    }
+    return {
+      // question: `Donner les coordonnées du symétrique du point $A(${x}\\,;\\,${y})$ par rapport à la droite d'équation $${axeStr}$.`,
+      // correction: `La droite $${axeStr}$ est ${axeType === 'horizontale' ? 'horizontale' : 'verticale'}.\n\nPour trouver le symétrique de $A$ par rapport à cette droite :\n\n- On calcule la distance de $A$ à la droite\n- On reporte cette distance de l'autre côté\n\n${axeType === 'horizontale'
+        // ? `La distance de $A$ à la droite est $|${y} - (${val})| = ${Math.abs(y - val)}$.\n\nLe symétrique a la même abscisse et une ordonnée à $${Math.abs(y - val)}$ de l'autre côté : $${symY}$.`
+        // : `La distance de $A$ à la droite est $|${x} - (${val})| = ${Math.abs(x - val)}$.\n\nLe symétrique a la même ordonnée et une abscisse à $${Math.abs(x - val)}$ de l'autre côté : $${symX}$.`}\n\nLe symétrique de $A$ est $A'(${symX}\\,;\\,${symY})$.`
+      question: `En cours de construction ...`,
+      correction: ``
+    };
+  }
+
+  if (type === 2) {
+    // Symétrique d'un segment
+    const x1 = rand(-4, 4), y1 = rand(-4, 4);
+    const x2 = rand(-4, 4), y2 = rand(-4, 4);
+    const axeType = pick(['horizontale', 'verticale']);
+    const val = rand(-2, 2);
+    let axeStr, sA, sB;
+    if (axeType === 'horizontale') {
+      axeStr = `y = ${val}`;
+      sA = `(${x1}\\,;\\,${2*val-y1})`; sB = `(${x2}\\,;\\,${2*val-y2})`;
+    } else {
+      axeStr = `x = ${val}`;
+      sA = `(${2*val-x1}\\,;\\,${y1})`; sB = `(${2*val-x2}\\,;\\,${y2})`;
+    }
+    return {
+      // question: `Décrire comment construire le symétrique du segment $[AB]$ avec $A(${x1}\\,;\\,${y1})$ et $B(${x2}\\,;\\,${y2})$ par rapport à la droite $${axeStr}$.`,
+      // correction: `Pour construire le symétrique d'un segment par symétrie axiale :\n\n1. On construit le symétrique $A'$ de $A$ par rapport à la droite $${axeStr}$ : $A'${sA}$\n2. On construit le symétrique $B'$ de $B$ par rapport à la droite $${axeStr}$ : $B'${sB}$\n3. Le symétrique du segment $[AB]$ est le segment $[A'B']$\n\n*Rappel : pour chaque point, on trace la perpendiculaire à l'axe passant par ce point, puis on reporte la même distance de l'autre côté.*`
+      question: `En cours de construction ...`,
+      correction: ``
+    };
+  }
+
+  // type 3 : symétrique d'un triangle
+  const pts = ['A', 'B', 'C'];
+  const coords = pts.map(() => [rand(-4, 4), rand(-4, 4)]);
+  const axeType = pick(['horizontale', 'verticale']);
+  const val = rand(-2, 2);
+  let axeStr, syms;
+  if (axeType === 'horizontale') {
+    axeStr = `y = ${val}`;
+    syms = coords.map(([x, y]) => `(${x}\\,;\\,${2*val-y})`);
+  } else {
+    axeStr = `x = ${val}`;
+    syms = coords.map(([x, y]) => `(${2*val-x}\\,;\\,${y})`);
+  }
+  return {
+    // question: `Décrire comment construire le symétrique du triangle $ABC$ avec $A(${coords[0].join('\\,;\\,')})$, $B(${coords[1].join('\\,;\\,')})$ et $C(${coords[2].join('\\,;\\,')})$ par rapport à la droite $${axeStr}$.`,
+    // correction: `Pour construire le symétrique d'un triangle par symétrie axiale :\n\n1. On construit le symétrique de chaque sommet par rapport à la droite $${axeStr}$ :\n   - $A' ${syms[0]}$\n   - $B' ${syms[1]}$\n   - $C' ${syms[2]}$\n2. On relie $A'$, $B'$ et $C'$ pour obtenir le triangle $A'B'C'$\n\n*Le triangle $A'B'C'$ est le symétrique du triangle $ABC$.*`
+    question: `En cours de construction ...`,
+    correction: ``
+  };
+};
+
+G[22] = () => {
+  const type = pick([1, 2, 3]);
+
+  if (type === 1) {
+    // Symétrique d'un point par rapport à un centre
+    const x = rand(-5, 5), y = rand(-5, 5);
+    const cx = rand(-3, 3), cy = rand(-3, 3);
+    const symX = 2*cx - x, symY = 2*cy - y;
+    return {
+      // question: `Donner les coordonnées du symétrique du point $A(${x}\\,;\\,${y})$ par rapport au point $O(${cx}\\,;\\,${cy})$.`,
+      // correction: `Pour trouver le symétrique de $A$ par rapport au centre $O$, le centre de symétrie $O$ doit être le milieu de $[AA']$.\n\nDonc :\n$$x_{A'} = 2 \\times ${cx} - (${x}) = ${2*cx} - (${x}) = ${symX}$$\n$$y_{A'} = 2 \\times ${cy} - (${y}) = ${2*cy} - (${y}) = ${symY}$$\n\nLe symétrique de $A$ par rapport à $O$ est $A'(${symX}\\,;\\,${symY})$.`
+      question: `En cours de construction ...`,
+      correction: ``
+    };
+  }
+
+  if (type === 2) {
+    // Symétrique d'un segment
+    const x1=rand(-4,4), y1=rand(-4,4), x2=rand(-4,4), y2=rand(-4,4);
+    const cx=rand(-2,2), cy=rand(-2,2);
+    const sAx=2*cx-x1, sAy=2*cy-y1, sBx=2*cx-x2, sBy=2*cy-y2;
+    const cStr = cx===0&&cy===0 ? `l'origine` : `$O(${cx}\\,;\\,${cy})$`;
+    return {
+      // question: `Décrire comment construire le symétrique du segment $[AB]$ avec $A(${x1}\\,;\\,${y1})$ et $B(${x2}\\,;\\,${y2})$ par rapport au point $O(${cx}\\,;\\,${cy})$.`,
+      // correction: `Pour construire le symétrique d'un segment par symétrie centrale de centre ${cStr} :\n\n1. On construit le symétrique $A'$ de $A$ : $A'(${sAx}\\,;\\,${sAy})$\n2. On construit le symétrique $B'$ de $B$ : $B'(${sBx}\\,;\\,${sBy})$\n3. Le symétrique du segment $[AB]$ est le segment $[A'B']$\n\n*Rappel : $O$ est le milieu de $[AA']$ et de $[BB']$.*`
+      question: `En cours de construction ...`,
+      correction: ``
+    };
+  }
+
+  // type 3 : symétrique d'un triangle
+  const pts = ['A','B','C'];
+  const coords = pts.map(()=>[rand(-4,4),rand(-4,4)]);
+  const cx=rand(-2,2), cy=rand(-2,2);
+  const syms = coords.map(([x,y])=>`(${2*cx-x}\\,;\\,${2*cy-y})`);
+  const cStr = cx===0&&cy===0 ? `l'origine $O$` : `le point $O(${cx}\\,;\\,${cy})$`;
+  return {
+    // question: `Décrire comment construire le symétrique du triangle $ABC$ avec $A(${coords[0].join('\\,;\\,')})$, $B(${coords[1].join('\\,;\\,')})$ et $C(${coords[2].join('\\,;\\,')})$ par rapport à ${cStr}.`,
+    // correction: `Pour construire le symétrique d'un triangle par symétrie centrale :\n\n1. On construit le symétrique de chaque sommet :\n   - $A'${syms[0]}$\n   - $B'${syms[1]}$\n   - $C'${syms[2]}$\n2. On relie $A'$, $B'$ et $C'$ pour obtenir le triangle $A'B'C'$\n\n*Le centre de symétrie $O$ est le milieu de chaque segment $[AA']$, $[BB']$ et $[CC']$.*`
+    question: `En cours de construction ...`,
+    correction: ``
+  };
+};
+
+G[23] = () => {
+  const figures = [
+    {
+      nom: 'un carré',
+      axes: 4,
+      desc: 'Les 4 axes de symétrie d\'un carré sont : les 2 diagonales et les 2 médiatrices des côtés opposés.',
+      hasAxe: true
+    },
+    {
+      nom: 'un rectangle (non carré)',
+      axes: 2,
+      desc: 'Les 2 axes de symétrie d\'un rectangle sont les médiatrices des côtés opposés (les droites passant par les milieux des côtés opposés).',
+      hasAxe: true
+    },
+    {
+      nom: 'un losange (non carré)',
+      axes: 2,
+      desc: 'Les 2 axes de symétrie d\'un losange sont ses deux diagonales.',
+      hasAxe: true
+    },
+    {
+      nom: 'un triangle équilatéral',
+      axes: 3,
+      desc: 'Les 3 axes de symétrie d\'un triangle équilatéral sont les 3 médiatrices (qui sont aussi les hauteurs et les médianes).',
+      hasAxe: true
+    },
+    {
+      nom: 'un triangle isocèle (non équilatéral)',
+      axes: 1,
+      desc: 'L\'unique axe de symétrie d\'un triangle isocèle est la médiatrice de la base (le côté non égal aux deux autres).',
+      hasAxe: true
+    },
+    {
+      nom: 'un triangle scalène (aux trois côtés différents)',
+      axes: 0,
+      desc: 'Un triangle scalène n\'a aucun axe de symétrie.',
+      hasAxe: false
+    },
+    {
+      nom: 'un cercle',
+      axes: -1,
+      desc: 'Un cercle possède une infinité d\'axes de symétrie : tous les diamètres sont des axes de symétrie.',
+      hasAxe: true
+    },
+    {
+      nom: 'un trapèze isocèle (non rectangle)',
+      axes: 1,
+      desc: 'Un trapèze isocèle possède un seul axe de symétrie : la médiatrice des deux bases parallèles.',
+      hasAxe: true
+    },
+    {
+      nom: 'un parallélogramme (non rectangle, non losange)',
+      axes: 0,
+      desc: 'Un parallélogramme quelconque n\'a aucun axe de symétrie.',
+      hasAxe: false
+    },
+  ];
+
+  const fig = pick(figures);
+  const axesStr = fig.axes === -1 ? 'une infinité' : fig.axes === 0 ? 'aucun' : fig.axes === 1 ? '1' : `${fig.axes}`;
+
+  return {
+    // question: `Combien d'axes de symétrie possède ${fig.nom} ? Décrire ces axes.`,
+    // correction: `${fig.nom.charAt(0).toUpperCase() + fig.nom.slice(1)} possède **${axesStr} axe${fig.axes > 1 || fig.axes === -1 ? 's' : ''}** de symétrie.\n\n${fig.desc}`
+    question: `En cours de construction ...`,
+    correction: ``
+  };
+};
+
+G[24] = () => {
+  const figures = [
+    {
+      nom: 'un carré',
+      centre: true,
+      desc: 'Le centre de symétrie d\'un carré est le point d\'intersection de ses diagonales.',
+    },
+    {
+      nom: 'un rectangle',
+      centre: true,
+      desc: 'Le centre de symétrie d\'un rectangle est le point d\'intersection de ses diagonales.',
+    },
+    {
+      nom: 'un losange',
+      centre: true,
+      desc: 'Le centre de symétrie d\'un losange est le point d\'intersection de ses diagonales.',
+    },
+    {
+      nom: 'un parallélogramme',
+      centre: true,
+      desc: 'Le centre de symétrie d\'un parallélogramme est le point d\'intersection de ses diagonales.',
+    },
+    {
+      nom: 'un cercle',
+      centre: true,
+      desc: 'Le centre de symétrie d\'un cercle est son centre.',
+    },
+    {
+      nom: 'un triangle quelconque',
+      centre: false,
+      desc: 'Un triangle n\'admet pas de centre de symétrie.',
+    },
+    {
+      nom: 'un triangle équilatéral',
+      centre: false,
+      desc: 'Un triangle équilatéral n\'admet pas de centre de symétrie (attention, il ne faut pas confondre avec le centre du cercle inscrit ou circonscrit).',
+    },
+    {
+      nom: 'un trapèze isocèle (non parallélogramme)',
+      centre: false,
+      desc: 'Un trapèze isocèle n\'admet pas de centre de symétrie.',
+    },
+  ];
+
+  const fig = pick(figures);
+
+  return {
+    // question: `${fig.nom.charAt(0).toUpperCase() + fig.nom.slice(1)} admet-il un centre de symétrie ? Si oui, le décrire.`,
+    // correction: `${fig.nom.charAt(0).toUpperCase() + fig.nom.slice(1)} **${fig.centre ? 'admet' : 'n\'admet pas'}** de centre de symétrie.\n\n${fig.desc}`
+    question: `En cours de construction ...`,
+    correction: ``
+  };
+};
+
+G[31] = () => {
+  const SYM = { '+': ' + ', '-': ' - ', '*': ' \\times ', '/': ' \\div ' };
+  const apply = (a, op, b) => op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : a / b;
+
+  const isAddSub = Math.random() < 2 / 3;                       // 2/3 : + et - | 1/3 : × et ÷
+  const pair = isAddSub ? ['+', '-'] : ['*', '/'];
+  const n = isAddSub ? pick([3, 3, 3, 4, 4, 4, 5, 5]) : pick([3, 4]);  // + et - : 3 à 5 termes | × et ÷ : 3 ou 4 termes
+
+  let terms = null, ops = null;
+  for (let attempt = 0; attempt < 5000 && !terms; attempt++) {
+    const o = Array.from({length: n - 1}, () => pick(pair));
+    if (!o.includes(pair[0]) || !o.includes(pair[1])) continue;  // on mélange toujours les deux opérations
+    const t = [isAddSub ? rand(5, 30) : rand(4, 60)];
+    let running = t[0], ok = true;
+    for (const op of o) {
+      let x;
+      if (op === '+') x = rand(2, 30);
+      else if (op === '-') {
+        if (running < 3) { ok = false; break; }
+        x = rand(2, Math.min(30, running - 1));                 // résultat toujours positif
+      }
+      else if (op === '*') x = rand(2, 10);
+      else {
+        const divs = [];
+        for (let d = 2; d <= Math.min(12, running - 1); d++) if (running % d === 0) divs.push(d);
+        if (!divs.length) { ok = false; break; }
+        x = pick(divs);                                         // division toujours exacte
+      }
+      running = apply(running, op, x);
+      if (running > (isAddSub ? 50 : 150)) { ok = false; break; }
+      t.push(x);
+    }
+    if (ok) { terms = t; ops = o; }
+  }
+  if (!terms) {                                                 // sécurité (ne devrait jamais arriver)
+    terms = isAddSub ? [24, 9, 12] : [24, 4, 3];
+    ops = isAddSub ? ['-', '+'] : ['/', '*'];
+  }
+
+  const expr = terms.map((t, i) => i === 0 ? `${t}` : SYM[ops[i - 1]] + t).join('');
+  const steps = [];
+  let running = terms[0];
+  for (let i = 1; i < terms.length; i++) {
+    running = apply(running, ops[i - 1], terms[i]);
+    let rest = '';
+    for (let j = i + 1; j < terms.length; j++) rest += SYM[ops[j - 1]] + terms[j];
+    steps.push(running + rest);
+  }
+
+  const alignedSteps = `$$\\begin{aligned}\nA &= ${expr} \\\\[3pt]\n${steps.map(s => `&= ${s}`).join(' \\\\[3pt]\n')}\n\\end{aligned}$$`;
+
+  return {
+    question: `Calculer :\n\n$$A = ${expr}$$`,
+    correction: `On calcule de gauche à droite :\n\n${alignedSteps}`
+  };
+};
+
+G[32] = () => {
+  const type = pick([1, 2, 3, 4, 5]);
+
+  // Bloc prioritaire : multiplication (le plus souvent) ou division exacte (environ 1 fois sur 4)
+  let isDiv = false;
+  const muldiv = (lo, hi) => {
+    const x = rand(lo, hi), y = rand(lo, hi);
+    if (Math.random() < 0.25 && x * y <= 50) {
+      isDiv = true;
+      return { text: `${x * y} \\div ${x}`, value: y };   // (x × y) ÷ x = y : division toujours exacte
+    }
+    return { text: `${x} \\times ${y}`, value: x * y };
+  };
+
+  let expr, steps;
+
+  if (type === 1) {
+    // a × b ± c
+    const m = muldiv(2, 9);
+    const prod = m.value;
+    const op = pick(['+', '-']);
+    // Pour '-' : c < prod et résultat > 0 ; pour '+' : prod + c <= 29
+    const c = op === '-'
+      ? rand(1, Math.min(prod - 1, 28))
+      : rand(1, Math.max(1, 29 - prod));
+    const res = op === '+' ? prod + c : prod - c;
+    expr = `${m.text} ${op} ${c}`;
+    steps = [`${prod} ${op} ${c}`, `${res}`];
+  }
+
+  else if (type === 2) {
+    // a ± b × c
+    // On choisit b, c petits pour que prod reste raisonnable
+    const m = muldiv(2, 6);
+    const prod = m.value;
+    const op = pick(['+', '-']);
+    // Pour '-' : a > prod ; pour '+' : a + prod <= 29
+    const a = op === '-'
+      ? rand(prod + 1, Math.min(prod + 10, 29))
+      : rand(1, Math.max(1, 29 - prod));
+    const res = op === '+' ? a + prod : a - prod;
+    expr = `${a} ${op} ${m.text}`;
+    steps = [`${a} ${op} ${prod}`, `${res}`];
+  }
+
+  else if (type === 3) {
+    // a ± b × c ± d
+    const m = muldiv(2, 5);
+    const prod = m.value;
+    const op1 = pick(['+', '-']);
+    const op2 = pick(['+', '-']);
+    // Choisir a selon op1 pour que a op1 prod soit dans [1,29]
+    const a = op1 === '-'
+      ? rand(prod + 1, Math.min(prod + 10, 29))
+      : rand(1, Math.max(1, 29 - prod));
+    const afterMul = op1 === '+' ? a + prod : a - prod;
+    // Choisir d selon op2 pour que afterMul op2 d soit dans [1,29]
+    const d = op2 === '-'
+      ? rand(1, Math.min(afterMul - 1, 28))
+      : rand(1, Math.max(1, 29 - afterMul));
+    const res = op2 === '+' ? afterMul + d : afterMul - d;
+    expr = `${a} ${op1} ${m.text} ${op2} ${d}`;
+    steps = [
+      `${a} ${op1} ${prod} ${op2} ${d}`,
+      `${afterMul} ${op2} ${d}`,
+      `${res}`
+    ];
+  }
+
+  else if (type === 4) {
+    // a ± b ± c × d
+    const m = muldiv(2, 5);
+    const prod = m.value;
+    const op1 = pick(['+', '-']);
+    const op2 = pick(['+', '-']);
+    // Choisir a et b pour que a op1 b soit dans [1,29]
+    const a = rand(2, 20);
+    const b = op1 === '-'
+      ? rand(1, a - 1)
+      : rand(1, Math.max(1, 29 - a));
+    const afterOp1 = op1 === '+' ? a + b : a - b;
+    // Choisir op2 pour que afterOp1 op2 prod soit dans [1,29]
+    const op2Final = afterOp1 <= prod ? '+' : op2;
+    const res = op2Final === '+' ? afterOp1 + prod : afterOp1 - prod;
+    expr = `${a} ${op1} ${b} ${op2Final} ${m.text}`;
+    steps = [
+      `${a} ${op1} ${b} ${op2Final} ${prod}`,
+      `${afterOp1} ${op2Final} ${prod}`,
+      `${res}`
+    ];
+  }
+
+  else {
+    // a × b ± c ± d
+    const m = muldiv(2, 6);
+    const prod = m.value;
+    const op1 = pick(['+', '-']);
+    // Choisir c pour que prod op1 c soit dans [1,29]
+    const c = op1 === '-'
+      ? rand(1, Math.min(prod - 1, 28))
+      : rand(1, Math.max(1, 29 - prod));
+    const afterOp1 = op1 === '+' ? prod + c : prod - c;
+    const op2 = pick(['+', '-']);
+    // Choisir d pour que afterOp1 op2 d soit dans [1,29]
+    const d = op2 === '-'
+      ? rand(1, Math.min(afterOp1 - 1, 28))
+      : rand(1, Math.max(1, 29 - afterOp1));
+    const res = op2 === '+' ? afterOp1 + d : afterOp1 - d;
+    expr = `${m.text} ${op1} ${c} ${op2} ${d}`;
+    steps = [
+      `${prod} ${op1} ${c} ${op2} ${d}`,
+      `${afterOp1} ${op2} ${d}`,
+      `${res}`
+    ];
+  }
+
+  // Sécurité : tous les nombres et tous les résultats intermédiaires doivent rester strictement positifs
+  const lineOk = s => {
+    const tk = s.split(' ');
+    let run = Number(tk[0]);
+    if (!(run >= 1)) return false;
+    for (let i = 1; i < tk.length; i += 2) {
+      const v = Number(tk[i + 1]);
+      if (!(v >= 1)) return false;
+      run = tk[i] === '+' ? run + v : run - v;
+      if (run < 1) return false;
+    }
+    return true;
+  };
+  if (!steps.every(lineOk)) return G[32]();   // on retire une autre question
+
+  const alignedSteps = `$$\\begin{aligned}\nA &= ${expr} \\\\[3pt]\n${steps.map(s => `&= ${s}`).join(' \\\\[3pt]\n')}\n\\end{aligned}$$`;
+
+  return {
+    question: `Calculer :\n\n$$A = ${expr}$$`,
+    correction: `On commence par la ${isDiv ? 'division' : 'multiplication'}, qui est prioritaire sur l'addition et la soustraction :\n\n${alignedSteps}`
+  };
+};
+
+G[33] = () => {
+  const type = pick([1, 2, 3, 4, 5]);
+
+  // Division exacte à la place de la multiplication (environ 1 question sur 4)
+  const wantDiv = Math.random() < 0.3;
+  let isDiv = false;
+
+  // Bloc « x × y » ou « (x × y) ÷ x » (types 3 et 4)
+  const muldiv = (lo, hi) => {
+    const x = rand(lo, hi), y = rand(lo, hi);
+    if (wantDiv) {
+      isDiv = true;
+      return { text: `${x * y} \\div ${x}`, value: y };   // (x × y) ÷ x = y : division toujours exacte
+    }
+    return { text: `${x} \\times ${y}`, value: x * y };
+  };
+
+  // Diviseurs de n compris entre 2 et 9 et strictement plus petits que n
+  const divisors = n => {
+    const r = [];
+    for (let d = 2; d <= 9; d++) if (d < n && n % d === 0) r.push(d);
+    return r;
+  };
+
+  let expr, steps;
+
+  if (type === 1) {
+    // (a ± b) × c   ou   (a ± b) ÷ c
+    const op = pick(['+', '-']);
+    const a = rand(2, 20);
+    const b = op === '-'
+      ? rand(1, a - 1)
+      : rand(1, Math.max(1, 29 - a));
+    const inner = op === '+' ? a + b : a - b;
+    if (inner < 2) return G[33]();   // pas de multiplication/division par 1
+    if (wantDiv) {
+      const ds = divisors(inner);
+      if (!ds.length) return G[33]();
+      const c = pick(ds);
+      isDiv = true;
+      expr = `(${a} ${op} ${b}) \\div ${c}`;
+      steps = [`${inner} \\div ${c}`, `${inner / c}`];
+    } else {
+      // inner × c <= 29
+      const c = rand(2, Math.max(2, Math.floor(29 / inner)));
+      expr = `(${a} ${op} ${b}) \\times ${c}`;
+      steps = [`${inner} \\times ${c}`, `${inner * c}`];
+    }
+  }
+
+  else if (type === 2) {
+    // a × (b ± c)   ou   a ÷ (b ± c)
+    const op = pick(['+', '-']);
+    const b = rand(2, 20);
+    const c = op === '-'
+      ? rand(1, b - 1)
+      : rand(1, Math.max(1, 29 - b));
+    const inner = op === '+' ? b + c : b - c;
+    if (inner < 2) return G[33]();   // pas de multiplication/division par 1
+    if (wantDiv) {
+      if (inner > 9) return G[33]();
+      const q = rand(2, 6), a = inner * q;   // a ÷ inner = q
+      isDiv = true;
+      expr = `${a} \\div (${b} ${op} ${c})`;
+      steps = [`${a} \\div ${inner}`, `${q}`];
+    } else {
+      // a × inner <= 29
+      const a = rand(2, Math.max(2, Math.floor(29 / inner)));
+      expr = `${a} \\times (${b} ${op} ${c})`;
+      steps = [`${a} \\times ${inner}`, `${a * inner}`];
+    }
+  }
+
+  else if (type === 3) {
+    // a × b ± (c ± d)  — parenthèses sur la 2e addition/soustraction (le produit peut devenir un quotient)
+    const m = muldiv(2, 5);
+    const prod = m.value;
+    const op1 = pick(['+', '-']);
+    const op2 = pick(['+', '-']);
+    const c = rand(2, 15);
+    const d = op2 === '-'
+      ? rand(1, c - 1)
+      : rand(1, Math.max(1, 29 - c));
+    const inner = op2 === '+' ? c + d : c - d;
+    // prod op1 inner dans [1,29]
+    const res = op1 === '+'
+      ? prod + inner
+      : prod - inner;
+    if (res <= 0) return G[33](); // retry si négatif
+    expr = `${m.text} ${op1} (${c} ${op2} ${d})`;
+    steps = [
+      `${m.text} ${op1} ${inner}`,
+      `${prod} ${op1} ${inner}`,
+      `${res}`
+    ];
+  }
+
+  else if (type === 4) {
+    // (a ± b) ± c × d  — parenthèses sur la 1re addition/soustraction (le produit peut devenir un quotient)
+    const m = muldiv(2, 5);
+    const prod = m.value;
+    const op1 = pick(['+', '-']);
+    const op2 = pick(['+', '-']);
+    const a = rand(2, 20);
+    const b = op1 === '-'
+      ? rand(1, a - 1)
+      : rand(1, Math.max(1, 29 - a));
+    const inner = op1 === '+' ? a + b : a - b;
+    // inner op2 prod dans [1,29]
+    const op2Final = inner <= prod ? '+' : op2;
+    const res = op2Final === '+' ? inner + prod : inner - prod;
+    expr = `(${a} ${op1} ${b}) ${op2Final} ${m.text}`;
+    steps = [
+      `${inner} ${op2Final} ${m.text}`,
+      `${inner} ${op2Final} ${prod}`,
+      `${res}`
+    ];
+  }
+
+  else {
+    // (a ± b) × c ± d   ou   (a ± b) ÷ c ± d  — parenthèses sur la 1re addition/soustraction
+    const op1 = pick(['+', '-']);
+    const op2 = pick(['+', '-']);
+    const a = rand(2, 15);
+    const b = op1 === '-'
+      ? rand(1, a - 1)
+      : rand(1, Math.max(1, 29 - a));
+    const inner = op1 === '+' ? a + b : a - b;
+    if (inner < 2) return G[33]();   // pas de multiplication/division par 1
+    let c, prod, sym;
+    if (wantDiv) {
+      const ds = divisors(inner);
+      if (!ds.length) return G[33]();
+      c = pick(ds);
+      prod = inner / c;
+      sym = '\\div';
+      isDiv = true;
+    } else {
+      // inner × c <= 29
+      c = rand(2, Math.max(2, Math.floor(29 / inner)));
+      prod = inner * c;
+      sym = '\\times';
+    }
+    const d = op2 === '-'
+      ? rand(1, Math.min(prod - 1, 28))
+      : rand(1, Math.max(1, 29 - prod));
+    const res = op2 === '+' ? prod + d : prod - d;
+    expr = `(${a} ${op1} ${b}) ${sym} ${c} ${op2} ${d}`;
+    steps = [
+      `${inner} ${sym} ${c} ${op2} ${d}`,
+      `${prod} ${op2} ${d}`,
+      `${res}`
+    ];
+  }
+
+  const alignedSteps = `$$\\begin{aligned}\nA &= ${expr} \\\\[3pt]\n${steps.map(s => `&= ${s}`).join(' \\\\[3pt]\n')}\n\\end{aligned}$$`;
+
+  return {
+    question: `Calculer :\n\n$$A = ${expr}$$`,
+    correction: `On commence par les parenthèses, puis les multiplications/divisions, puis les additions/soustractions :\n\n${alignedSteps}`
+  };
+};
+
+G[34] = () => {
+  const type = pick([1, 2, 3, 4, 5, 6, 7]);
+
+  // Division exacte à la place de la multiplication pour les types 4 à 7 (environ 1 question sur 4 au total)
+  const wantDiv = Math.random() < 0.4;
+
+  // Génère un opérateur aléatoire
+  const op = () => pick(['+', '-']);
+
+  // Applique un opérateur
+  const apply = (a, o, b) => o === '+' ? a + b : a - b;
+
+  // Affiche val entre parenthèses si négatif
+  const sp = v => v < 0 ? `(${v})` : `${v}`;
+
+  // Diviseurs de n compris entre 2 et 6 et strictement plus petits que n
+  const divisorsOf = n => {
+    const r = [];
+    for (let k = 2; k <= 6; k++) if (k < n && n % k === 0) r.push(k);
+    return r;
+  };
+
+  function aligned(expr, steps) {
+    return `$$\\begin{aligned}\nA &= ${expr} \\\\[3pt]\n${steps.map(s => `&= ${s}`).join(' \\\\[3pt]\n')}\n\\end{aligned}$$`;
+  }
+
+  let a, b, c, d, o1, o2, o3;
+  let expr, steps, res;
+  let attempts = 0;
+
+  do {
+    attempts++;
+    a = rand(1, 14); b = rand(1, 14); c = rand(1, 14); d = rand(1, 14);
+    o1 = op(); o2 = op(); o3 = op();
+
+    if (type === 1) {
+      // a ± (b ± (c ± d))
+      const inner = apply(c, o3, d);       // c ± d
+      const mid   = apply(b, o2, inner);   // b ± inner
+      res         = apply(a, o1, mid);     // a ± mid
+      if (inner <= 0 || mid <= 0 || res <= 0 || res > 49) continue;
+
+      expr  = `${a} ${o1} (${b} ${o2} (${c} ${o3} ${d}))`;
+      steps = [
+        `${a} ${o1} (${b} ${o2} ${inner})`,
+        `${a} ${o1} ${sp(mid)}`,
+        `${res}`
+      ];
+
+    } else if (type === 2) {
+      // a ± ((b ± c) ± d)
+      const inner = apply(b, o2, c);       // b ± c
+      const mid   = apply(inner, o3, d);   // inner ± d
+      res         = apply(a, o1, mid);     // a ± mid
+      if (inner <= 0 || mid <= 0 || res <= 0 || res > 49) continue;
+
+      expr  = `${a} ${o1} ((${b} ${o2} ${c}) ${o3} ${d})`;
+      steps = [
+        `${a} ${o1} (${inner} ${o3} ${d})`,
+        `${a} ${o1} ${sp(mid)}`,
+        `${res}`
+      ];
+
+    } else if (type === 3) {
+      // (a ± (b ± c)) ± d
+      const inner = apply(b, o2, c);       // b ± c
+      const mid   = apply(a, o1, inner);   // a ± inner
+      res         = apply(mid, o3, d);     // mid ± d
+      if (inner <= 0 || mid <= 0 || res <= 0 || res > 49) continue;
+
+      expr  = `(${a} ${o1} (${b} ${o2} ${c})) ${o3} ${d}`;
+      steps = [
+        `(${a} ${o1} ${inner}) ${o3} ${d}`,
+        `${sp(mid)} ${o3} ${d}`,
+        `${res}`
+      ];
+
+    } else if (type === 4) {
+      // a × (b ± (c ± d))   ou   a ÷ (b ± (c ± d))
+      const inner = apply(c, o3, d);       // c ± d
+      const mid   = apply(b, o2, inner);   // b ± inner
+      if (inner <= 0 || mid < 2) continue;
+      if (wantDiv) {
+        if (mid > 7) continue;
+        const q = rand(2, 6);
+        a = mid * q;                       // a ÷ mid = q
+        res = q;
+        expr  = `${a} \\div (${b} ${o2} (${c} ${o3} ${d}))`;
+        steps = [
+          `${a} \\div (${b} ${o2} ${inner})`,
+          `${a} \\div ${sp(mid)}`,
+          `${res}`
+        ];
+      } else {
+        a = rand(2, 6); // limiter a pour éviter résultats trop grands
+        res = a * mid;
+        if (res > 49) continue;
+        expr  = `${a} \\times (${b} ${o2} (${c} ${o3} ${d}))`;
+        steps = [
+          `${a} \\times (${b} ${o2} ${inner})`,
+          `${a} \\times ${sp(mid)}`,
+          `${res}`
+        ];
+      }
+
+    } else if (type === 5) {
+      // a × ((b ± c) ± d)   ou   a ÷ ((b ± c) ± d)
+      const inner = apply(b, o2, c);
+      const mid   = apply(inner, o3, d);
+      if (inner <= 0 || mid < 2) continue;
+      if (wantDiv) {
+        if (mid > 7) continue;
+        const q = rand(2, 6);
+        a = mid * q;
+        res = q;
+        expr  = `${a} \\div ((${b} ${o2} ${c}) ${o3} ${d})`;
+        steps = [
+          `${a} \\div (${inner} ${o3} ${d})`,
+          `${a} \\div ${sp(mid)}`,
+          `${res}`
+        ];
+      } else {
+        a = rand(2, 6);
+        res = a * mid;
+        if (res > 49) continue;
+        expr  = `${a} \\times ((${b} ${o2} ${c}) ${o3} ${d})`;
+        steps = [
+          `${a} \\times (${inner} ${o3} ${d})`,
+          `${a} \\times ${sp(mid)}`,
+          `${res}`
+        ];
+      }
+
+    } else if (type === 6) {
+      // (a ± (b ± c)) × d   ou   (a ± (b ± c)) ÷ d
+      const inner = apply(b, o2, c);
+      const mid   = apply(a, o1, inner);
+      if (inner <= 0 || mid < 2) continue;
+      if (wantDiv) {
+        const ds = divisorsOf(mid);
+        if (!ds.length) continue;
+        d = pick(ds);
+        res = mid / d;
+        expr  = `(${a} ${o1} (${b} ${o2} ${c})) \\div ${d}`;
+        steps = [
+          `(${a} ${o1} ${inner}) \\div ${d}`,
+          `${sp(mid)} \\div ${d}`,
+          `${res}`
+        ];
+      } else {
+        d = rand(2, 6);
+        res = mid * d;
+        if (res > 49) continue;
+        expr  = `(${a} ${o1} (${b} ${o2} ${c})) \\times ${d}`;
+        steps = [
+          `(${a} ${o1} ${inner}) \\times ${d}`,
+          `${sp(mid)} \\times ${d}`,
+          `${res}`
+        ];
+      }
+
+    } else {
+      // ((a ± b) ± c) × d   ou   ((a ± b) ± c) ÷ d
+      const inner = apply(a, o1, b);
+      const mid   = apply(inner, o2, c);
+      if (inner <= 0 || mid < 2) continue;
+      if (wantDiv) {
+        const ds = divisorsOf(mid);
+        if (!ds.length) continue;
+        d = pick(ds);
+        res = mid / d;
+        expr  = `((${a} ${o1} ${b}) ${o2} ${c}) \\div ${d}`;
+        steps = [
+          `(${inner} ${o2} ${c}) \\div ${d}`,
+          `${sp(mid)} \\div ${d}`,
+          `${res}`
+        ];
+      } else {
+        d = rand(2, 6);
+        res = mid * d;
+        if (res > 49) continue;
+        expr  = `((${a} ${o1} ${b}) ${o2} ${c}) \\times ${d}`;
+        steps = [
+          `(${inner} ${o2} ${c}) \\times ${d}`,
+          `${sp(mid)} \\times ${d}`,
+          `${res}`
+        ];
+      }
+    }
+
+    break;
+  } while (attempts < 500);
+
+  if (!expr) return G[34]();   // sécurité : on retire une autre question
+
+  return {
+    question: `Calculer :\n\n$$A = ${expr}$$`,
+    correction: `On commence par les parenthèses les plus intérieures :\n\n${aligned(expr, steps)}`
+  };
+};
+
+G[35] = () => {
+  const op = () => pick(['+','-']);
+
+  // Pondération : 4/20 produits, 4/20 quotients, 6/20 sommes, 6/20 différences
+  // Pool : 4 produits + 4 quotients + 6 sommes + 6 différences = 20
+  const pool = [
+    ...Array(4).fill('produit'),
+    ...Array(4).fill('quotient'),
+    ...Array(6).fill('somme'),
+    ...Array(6).fill('différence'),
+  ];
+  const cat = pick(pool);
+
+  // Un calcul est « propre » s'il peut être effectué au niveau 5ème :
+  // tous les résultats intermédiaires sont entiers et strictement positifs,
+  // les divisions tombent juste, et il n'y a ni × 1 ni ÷ 1.
+  const valid = tex => {
+    const tk = tex.replace(/\\times/g, '*').replace(/\\div/g, '/').match(/\d+|[-+*\/()]/g);
+    let i = 0, ok = true;
+    const atom = () => {
+      if (tk[i] === '(') { i++; const v = sum(); i++; return v; }
+      return Number(tk[i++]);
+    };
+    const prod = () => {
+      let v = atom();
+      while (tk[i] === '*' || tk[i] === '/') {
+        const o = tk[i++], w = atom();
+        if (v === 1 || w === 1) ok = false;
+        if (o === '*') v *= w;
+        else { if (v % w !== 0) ok = false; v = v / w; }
+      }
+      return v;
+    };
+    const sum = () => {
+      let v = prod();
+      while (tk[i] === '+' || tk[i] === '-') {
+        const o = tk[i++], w = prod();
+        v = o === '+' ? v + w : v - w;
+        if (!(v >= 1)) ok = false;
+      }
+      return v;
+    };
+    sum();
+    return ok;
+  };
+
+  let calcul = null;
+  for (let attempt = 0; attempt < 5000 && !calcul; attempt++) {
+    const a = rand(2,14), b = rand(2,14), c = rand(2,14), d = rand(2,14);
+    const o1 = op(), o2 = op();
+    let t;
+
+    if (cat === 'produit') {
+      const subtype = pick([1,2,3,3]); // type 3 un peu plus fréquent
+      if (subtype === 1) {
+        t = `(${a} ${o1} ${b}) \\times ${c}`;
+      } else if (subtype === 2) {
+        t = `${a} \\times (${b} ${o1} ${c})`;
+      } else {
+        t = `(${a} ${o1} ${b}) \\times (${c} ${o2} ${d})`;
+      }
+
+    } else if (cat === 'quotient') {
+      const subtype = pick([1,2,3,3]);
+      if (subtype === 1) {
+        t = `(${a} ${o1} ${b}) \\div ${c}`;
+      } else if (subtype === 2) {
+        t = `${a} \\div (${b} ${o1} ${c})`;
+      } else {
+        t = `(${a} ${o1} ${b}) \\div (${c} ${o2} ${d})`;
+      }
+
+    } else if (cat === 'somme') {
+      const subtype = pick([1,2,3,4,5,6,7,8,9,10]);
+      if (subtype === 1)       t = `${a} + ${b} \\times ${c}`;
+      else if (subtype === 2)  t = `${a} + ${b} \\div ${c}`;
+      else if (subtype === 3)  t = `${a} \\times ${b} + ${c}`;
+      else if (subtype === 4)  t = `${a} \\div ${b} + ${c}`;
+      else if (subtype === 5)  t = `(${a} - ${b}) + ${c}`;
+      else if (subtype === 6)  t = `${a} + ${b} \\times (${c} ${o1} ${d})`;
+      else if (subtype === 7)  t = `${a} + (${b} ${o1} ${c}) \\times ${d}`;
+      else if (subtype === 8)  t = `${a} \\times (${b} ${o1} ${c}) + ${d}`;
+      else if (subtype === 9)  t = `${a} \\times ${b} + ${c} \\times ${d}`;
+      else                     t = `${a} \\div ${b} + ${c} \\times ${d}`;
+
+    } else {
+      const subtype = pick([1,2,3,4,5,6,7,8,9,10]);
+      if (subtype === 1)       t = `${a} - ${b} \\times ${c}`;
+      else if (subtype === 2)  t = `${a} - ${b} \\div ${c}`;
+      else if (subtype === 3)  t = `${a} \\times ${b} - ${c}`;
+      else if (subtype === 4)  t = `${a} \\div ${b} - ${c}`;
+      else if (subtype === 5)  t = `(${a} + ${b}) - ${c}`;
+      else if (subtype === 6)  t = `${a} - ${b} \\times (${c} ${o1} ${d})`;
+      else if (subtype === 7)  t = `${a} - (${b} ${o1} ${c}) \\times ${d}`;
+      else if (subtype === 8)  t = `${a} \\times (${b} ${o1} ${c}) - ${d}`;
+      else if (subtype === 9)  t = `${a} \\times ${b} - ${c} \\times ${d}`;
+      else                     t = `${a} \\div ${b} - ${c} \\times ${d}`;
+    }
+
+    if (valid(t)) calcul = t;
+  }
+
+  // Sécurité (ne devrait jamais arriver)
+  if (!calcul) {
+    calcul = {
+      'produit':    '(8 - 5) \\times 4',
+      'quotient':   '(14 - 2) \\div 4',
+      'somme':      '6 \\times 4 + 5',
+      'différence': '30 - 4 \\times 5'
+    }[cat];
+  }
+
+  const type_label = {
+    'produit':    { derniere: 'la multiplication', type: 'un produit' },
+    'quotient':   { derniere: 'la division',       type: 'un quotient' },
+    'somme':      { derniere: "l'addition",        type: 'une somme' },
+    'différence': { derniere: 'la soustraction',   type: 'une différence' }
+  }[cat];
+
+  return {
+    question: `Le calcul suivant est-il une somme, une différence, un produit ou un quotient ?\n\n$$${calcul}$$`,
+    correction: `La dernière opération effectuée est ${type_label.derniere}.\n\nDonc, $${calcul}$ est ${type_label.type}.`
+  };
+};
+
+G[41] = () => {
+  const n = rand(-19, 19);
+  const opp = -n;
+  return {
+    question: `Donner l'opposé du nombre :\n\n$$${n}$$`,
+    correction: `L'opposé du nombre $${n}$ est $${opp}$`
+  };
+};
+
+G[42] = () => {
+  // x entre -7 et 7, entier ou ,5, pas 0
+  const candidates = [];
+  for (let v = -14; v <= 14; v++) {
+    if (v !== 0) candidates.push(v / 2);
+  }
+  const x = pick(candidates);
+
+  const margin = 0;
+  const W = 400; // largeur fixe
+  const totalUnits = 15; // de -7.5 à 7.5
+  const cellW = (W - margin * 2) / totalUnits;
+  const H = 60;
+  const mid = H / 2;
+
+  const px = val => margin + (val + 7.5) * cellW;
+
+  const makeAxis = (withPoint) => {
+    let svg = '';
+
+    // Ligne principale
+    svg += `<line x1="${px(-7.5)}" y1="${mid}" x2="${px(7.5)}" y2="${mid}" stroke="#1a1714" stroke-width="1"/>`;
+
+    // Flèche droite
+    svg += `<polygon points="${px(7.5)},${mid} ${px(7.5) - 6},${mid - 3} ${px(7.5) - 6},${mid + 3}" fill="#1a1714"/>`;
+
+    // Graduations
+    for (let i = -7; i <= 7; i++) {
+      // Graduation entière
+      svg += `<line x1="${px(i)}" y1="${mid - 4}" x2="${px(i)}" y2="${mid + 4}" stroke="#1a1714" stroke-width="1"/>`;
+      // Graduation demi
+      if (i < 7) {
+        svg += `<line x1="${px(i + 0.5)}" y1="${mid - 2.5}" x2="${px(i + 0.5)}" y2="${mid + 2.5}" stroke="#1a1714" stroke-width="0.6"/>`;
+      }
+      if ((i === 0 || i === 1) && !(withPoint && (x === i))) {
+        svg += `<text x="${px(i)}" y="${mid + 18}" text-anchor="middle" font-family="Lora,serif" font-size="11" fill="#1a1714">${i}</text>`;
+      }
+    }
+
+    if (withPoint) {
+      const ptX = px(x);
+      svg += `<line x1="${ptX}" y1="${mid - 6}" x2="${ptX}" y2="${mid + 6}" stroke="#c0392b" stroke-width="1.5"/>`;
+      svg += `<text x="${ptX}" y="${mid - 12}" text-anchor="middle" font-family="Lora,serif" font-size="12" font-weight="600" fill="#c0392b">A</text>`;
+      svg += `<text x="${ptX}" y="${mid + 18}" text-anchor="middle" font-family="Lora,serif" font-size="11" font-weight="600" fill="#c0392b">${xStrSVG}</text>`;
+    }
+
+    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%; display:block; margin:0px auto;">
+    ${svg}
+  </svg>`;
+  };
+
+  const xStr = Number.isInteger(x) ? `${x}` : `${x}`.replace('.', '{,}');
+  const xStrSVG = Number.isInteger(x) ? `${x}` : `${x}`.replace('.', ',');
+
+  const intro = x < 0
+    ? `L'abscisse est négative, donc le point se situe à gauche de l'origine :`
+    : `L'abscisse est positive, donc le point se situe à droite de l'origine :`;
+
+  return {
+    question: `Placer le point $A$ d'abscisse $${xStr}$ sur la droite graduée ci-dessous :\n\n${makeAxis(false)}`,
+    correction: `${intro}\n\n${makeAxis(true)}`
+  };
+};
+
+G[43] = () => {
+  const units = rand(0, 9); // chiffre des unités (toujours >= 1 pour éviter -0)
+
+  const makeNum = (sign) => {
+    const dec = rand(0, 9);
+    const base = units + dec / 10;
+    return sign * base;
+  };
+
+  let a, b;
+  const r = Math.random();
+  if (r < 0.2) {
+    // 20% : deux positifs
+    a = makeNum(1); b = makeNum(1);
+  } else if (r < 0.6) {
+    // 40% : un positif, un négatif
+    [a, b] = pick([[makeNum(1), makeNum(-1)], [makeNum(-1), makeNum(1)]]);
+  } else {
+    // 40% : deux négatifs
+    a = makeNum(-1); b = makeNum(-1);
+  }
+
+  while (a === b) { b = makeNum(a > 0 ? 1 : -1); }
+
+  const fmt = n => Number.isInteger(n) ? `${n}` : `${n.toFixed(1).replace('.', '{,}')}`;
+
+  const fa = fmt(a), fb = fmt(b);
+  const symbol = a < b ? '<' : '>';
+
+  return {
+    question: `Comparer :\n\n$$${fa} \\quad\\text{et}\\quad ${fb}$$`,
+    correction: `$$${fa} ${symbol} ${fb}$$`
+  };
+};
+
+G[44] = () => {
+  const x = rand(-6, 6);
+  const y = rand(-5, 5);
+  const margin = 24;
+  const cellW = 20;
+  const cellH = 20;
+  const cols = 13;
+  const rows = 11;
+  const W = margin * 2 + cellW * (cols - 1);
+  const H = margin * 2 + cellH * (rows - 1);
+  const px = xVal => margin + (xVal + 6) * cellW;
+  const py = yVal => margin + (5 - yVal) * cellH;
+  const ox = px(0), oy = py(0);
+
+  let gridLines = '';
+  for (let i = -6; i <= 6; i++) {
+    gridLines += `<line x1="${px(i)}" y1="${margin}" x2="${px(i)}" y2="${H - margin}" stroke="#ddd8cf" stroke-width="0.8"/>`;
+  }
+  for (let j = -5; j <= 5; j++) {
+    gridLines += `<line x1="${margin}" y1="${py(j)}" x2="${W - margin}" y2="${py(j)}" stroke="#ddd8cf" stroke-width="0.8"/>`;
+  }
+
+  const axes = `
+    <line x1="${margin}" y1="${oy}" x2="${W - margin}" y2="${oy}" stroke="#1a1714" stroke-width="1"/>
+    <line x1="${ox}" y1="${margin}" x2="${ox}" y2="${H - margin}" stroke="#1a1714" stroke-width="1"/>
+    <polygon points="${W - margin},${oy} ${W - margin - 6},${oy - 3} ${W - margin - 6},${oy + 3}" fill="#1a1714"/>
+    <polygon points="${ox},${margin} ${ox - 3},${margin + 6} ${ox + 3},${margin + 6}" fill="#1a1714"/>
+  `;
+
+  // Ticks plus courts (3px de chaque côté au lieu de 5)
+  let ticksX = '';
+  for (let i = -6; i <= 5; i++) {
+    ticksX += `<line x1="${px(i)}" y1="${oy - 3}" x2="${px(i)}" y2="${oy + 3}" stroke="#1a1714" stroke-width="1"/>`;
+  }
+  ticksX += `<text x="${px(1)}" y="${oy + 15}" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#1a1714">1</text>`;
+
+  let ticksY = '';
+  for (let j = -5; j <= 4; j++) {
+    ticksY += `<line x1="${ox - 3}" y1="${py(j)}" x2="${ox + 3}" y2="${py(j)}" stroke="#1a1714" stroke-width="1"/>`;
+  }
+  ticksY += `<text x="${ox - 10}" y="${py(1) + 4}" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#1a1714">1</text>`;
+
+  const labelO = `<text x="${ox - 10}" y="${oy + 12}" font-family="Lora,serif" font-size="10" fill="#1a1714">0</text>`;
+
+  const labelAxes = `
+    <text x="${W - margin + 5}" y="${oy + 3}" font-family="Lora,serif" font-size="10" fill="#1a1714" font-style="italic">x</text>
+    <text x="${ox + 8}" y="${margin + 7}" font-family="Lora,serif" font-size="10" fill="#1a1714" font-style="italic">y</text>
+  `;
+
+  const ptX = px(x), ptY = py(y);
+  const labelOffX = x >= 4 ? -12 : 4;
+  const labelOffY = y >= 4 ? 13 : -3;
+
+  const point = `
+    <circle cx="${ptX}" cy="${ptY}" r="2" fill="#c0392b"/>
+    <text x="${ptX + labelOffX}" y="${ptY + labelOffY}" font-family="Lora,serif" font-size="11" font-weight="600" fill="#c0392b">A</text>
+  `;
+
+  const svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="max-width:100%; display:block; margin:-20px auto -20px;">
+    ${gridLines}
+    ${axes}
+    ${ticksX}
+    ${ticksY}
+    ${labelO}
+    ${labelAxes}
+    ${point}
+  </svg>`;
+
+  return {
+    question: `Quelles sont les coordonnées du point $A$ dans le repère ci-dessous ?\n\n${svg}`,
+    correction: `Le point $A$ a pour coordonnées :\n\n$$A\\,(${x}\\,;\\,${y})$$\n\nL'abscisse de $A$ est $${x}$ (position sur l'axe horizontal) et l'ordonnée de $A$ est $${y}$ (position sur l'axe vertical).`
+  };
+};
+
+G[45] = () => {
+  const x = rand(-6, 6);
+  const y = rand(-5, 5);
+  const margin = 24;
+  const cellW = 20;
+  const cellH = 20;
+  const cols = 13;
+  const rows = 11;
+  const W = margin * 2 + cellW * (cols - 1);
+  const H = margin * 2 + cellH * (rows - 1);
+  const px = xVal => margin + (xVal + 6) * cellW;
+  const py = yVal => margin + (5 - yVal) * cellH;
+  const ox = px(0), oy = py(0);
+
+  const makeGrid = () => {
+    let gridLines = '';
+    for (let i = -6; i <= 6; i++) {
+      gridLines += `<line x1="${px(i)}" y1="${margin}" x2="${px(i)}" y2="${H - margin}" stroke="#ddd8cf" stroke-width="0.8"/>`;
+    }
+    for (let j = -5; j <= 5; j++) {
+      gridLines += `<line x1="${margin}" y1="${py(j)}" x2="${W - margin}" y2="${py(j)}" stroke="#ddd8cf" stroke-width="0.8"/>`;
+    }
+    return gridLines;
+  };
+
+  const axes = `
+    <line x1="${margin}" y1="${oy}" x2="${W - margin}" y2="${oy}" stroke="#1a1714" stroke-width="1"/>
+    <line x1="${ox}" y1="${margin}" x2="${ox}" y2="${H - margin}" stroke="#1a1714" stroke-width="1"/>
+    <polygon points="${W - margin},${oy} ${W - margin - 6},${oy - 3} ${W - margin - 6},${oy + 3}" fill="#1a1714"/>
+    <polygon points="${ox},${margin} ${ox - 3},${margin + 6} ${ox + 3},${margin + 6}" fill="#1a1714"/>
+  `;
+
+  const makeTicksX = () => {
+    let t = '';
+    for (let i = -6; i <= 5; i++) {
+      t += `<line x1="${px(i)}" y1="${oy - 3}" x2="${px(i)}" y2="${oy + 3}" stroke="#1a1714" stroke-width="1"/>`;
+    }
+    t += `<text x="${px(1)}" y="${oy + 15}" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#1a1714">1</text>`;
+    return t;
+  };
+
+  const makeTicksY = () => {
+    let t = '';
+    for (let j = -5; j <= 4; j++) {
+      t += `<line x1="${ox - 3}" y1="${py(j)}" x2="${ox + 3}" y2="${py(j)}" stroke="#1a1714" stroke-width="1"/>`;
+    }
+    t += `<text x="${ox - 10}" y="${py(1) + 4}" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#1a1714">1</text>`;
+    return t;
+  };
+
+  const labelO = `<text x="${ox - 10}" y="${oy + 12}" font-family="Lora,serif" font-size="10" fill="#1a1714">0</text>`;
+
+  const labelAxes = `
+    <text x="${W - margin + 5}" y="${oy + 3}" font-family="Lora,serif" font-size="10" fill="#1a1714" font-style="italic">x</text>
+    <text x="${ox + 8}" y="${margin + 7}" font-family="Lora,serif" font-size="10" fill="#1a1714" font-style="italic">y</text>
+  `;
+
+  const ptX = px(x), ptY = py(y);
+  const labelOffX = x >= 4 ? -12 : 4;
+  const labelOffY = y >= 4 ? 13 : -3;
+
+  const point = `
+    <circle cx="${ptX}" cy="${ptY}" r="2" fill="#c0392b"/>
+    <text x="${ptX + labelOffX}" y="${ptY + labelOffY}" font-family="Lora,serif" font-size="11" font-weight="600" fill="#c0392b">A</text>
+  `;
+
+  // Lignes pointillées vertes
+  const green = '#27694a';
+  const dottedLines = `
+    <!-- ligne verticale du point vers l'axe des abscisses -->
+    <line x1="${ptX}" y1="${ptY}" x2="${ptX}" y2="${oy}"
+      stroke="${green}" stroke-width="1" stroke-dasharray="3,2"/>
+    ${x !== 0 ? `<text x="${ptX}" y="${y < 0 ? oy - 5 : oy + 15}" text-anchor="middle"
+      font-family="Lora,serif" font-size="10" font-weight="600" fill="${green}">${x}</text>` : ''}
+    <!-- ligne horizontale du point vers l'axe des ordonnées -->
+    <line x1="${ptX}" y1="${ptY}" x2="${ox}" y2="${ptY}"
+      stroke="${green}" stroke-width="1" stroke-dasharray="3,2"/>
+    ${y !== 0 ? `<text x="${x < 0 ? ox + 5 : ox - 10}" y="${ptY + 4}" text-anchor="${x < 0 ? 'start' : 'middle'}"
+      font-family="Lora,serif" font-size="10" font-weight="600" fill="${green}">${y}</text>` : ''}
+  `;
+
+  const svgBase = (withPoint) => `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="max-width:100%; display:block; margin:-20px auto -20px;">
+    ${makeGrid()}
+    ${axes}
+    ${makeTicksX()}
+    ${makeTicksY()}
+    ${labelO}
+    ${labelAxes}
+    ${withPoint ? dottedLines + point : ''}
+  </svg>`;
+
+  const xStr = x < 0 ? `${x}` : `${x}`;
+  const yStr = y < 0 ? `${y}` : `${y}`;
+
+  return {
+    question: `Placer le point $A$ de coordonnées $(${xStr}\\,;\\,${yStr})$ dans le repère ci-dessous :\n\n${svgBase(false)}`,
+    correction:
+      `L'abscisse de $A$ est $${xStr}$ (position sur l'axe horizontal) et l'ordonnée de $A$ est $${yStr}$ (position sur l'axe vertical) :\n\n${svgBase(true)}`
+  };
+};
+
+const CHAPTERS = [
+  {num:1,title:"Arithmétique",skills:[[11,"Effectuer une division euclidienne"],[12,"Identifier si un nombre est multiple/diviseur d’un autre"],[13,"Déterminer la liste des diviseurs d’un nombre"],[14,"Déterminer la divisibilité d’un nombre avec les critères de divisibilité"]]},
+  {num:2,title:"Symétries",skills:[[21,"Construire le symétrique d’une figure par symétrie axiale"],[22,"Construire le symétrique d’une figure par symétrie centrale"],[23,"Identifier des axes de symétrie"],[24,"Identifier un centre de symétrie"]]},
+  {num:3,title:"Règles de calcul",skills:[[31,"Effectuer un calcul sans parenthèses et sans priorité"],[32,"Effectuer un calcul sans parenthèses et avec priorité"],[33,"Effectuer un calcul avec parenthèses"],[34,"Effectuer un calcul avec parenthèses doubles"],[35,"Identifier le type d’expression d’un calcul"]]},
+  {num:4,title:"Nombres relatifs I",skills:[[41,"Déterminer l’opposé d’un nombre"],[42,"Placer un nombre relatif sur une droite graduée"],[43,"Comparer des nombres relatifs"],[44,"Lire les coordonnées d’un point dans un repère"],[45,"Placer un point dans un repère"]]},
+];
+const ALL_SKILLS = CHAPTERS.flatMap(ch=>ch.skills.map(([code,name])=>({code,name})));
+
+// ── BUILD SIDEBAR ─────────────────────────────────────────────────────────────
+
+// ══ NOUVELLE INTERFACE (format « méthode par méthode ») ══
+const KEY='savoirfaire5_progress_v2';
+let P={p:{},last:null};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.p)P=r}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const $=id=>document.getElementById(id);
+const LBL={s:'Seul',a:'Avec aide',n:'À revoir'};
+const chOf=c=>CHAPTERS.find(x=>x.skills.some(k=>k[0]==c));
+const nameOf=c=>(ALL_SKILLS.find(s=>s.code==c)||{}).name;
+const hist=c=>(P.p[c]&&P.p[c].h)||[];
+const lastOf=c=>hist(c).slice(-1)[0]||'';
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+$('nav').innerHTML=CHAPTERS.map(ch=>`<div class="ch" data-n="${ch.num}"><a class="ch-t" href="#c${ch.num}"><b>${ch.num}</b><span>${ch.title}</span><em></em></a><div class="sk">${ch.skills.map(([c,n])=>`<a class="sk-i" href="#${c}" data-code="${c}"><i class="dot"></i><span>${n}</span></a>`).join('')}</div></div>`).join('');
+
+function refreshSide(){
+  document.querySelectorAll('.sk-i').forEach(a=>{a.querySelector('.dot').className='dot '+lastOf(a.dataset.code)});
+  document.querySelectorAll('.ch').forEach(d=>{
+    const ch=CHAPTERS.find(c=>c.num==d.dataset.n);
+    d.querySelector('em').textContent=ch.skills.filter(k=>lastOf(k[0])=='s').length+'/'+ch.skills.length;
+  });
+}
+$('q-search').addEventListener('input',e=>{
+  const q=norm(e.target.value.trim());
+  document.querySelectorAll('.ch').forEach(d=>{
+    let any=false;
+    d.querySelectorAll('.sk-i').forEach(a=>{const m=!q||norm(a.textContent).includes(q);a.classList.toggle('hide',!m);if(m)any=true});
+    d.classList.toggle('hide',!any);
+    if(q)d.classList.toggle('open',any);
+  });
+});
+
+const row=(c,extra)=>{const l=lastOf(c);return `<a class="row" href="#${c}"><i class="dot ${l}"></i><span>${nameOf(c)}</span>${extra||''}<em class="chip ${l}" style="font-style:normal">${l?LBL[l]:'Pas encore fait'}</em></a>`};
+
+function vToday(){
+  const todo=ALL_SKILLS.filter(s=>['a','n'].includes(lastOf(s.code)));
+  const next=ALL_SKILLS.find(s=>!hist(s.code).length);
+  const dj=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  let h=`<p class="crumb">${dj.charAt(0).toUpperCase()+dj.slice(1)}</p><h1>Aujourd’hui</h1><p class="lead">Choisis un savoir-faire, cherche sur papier, puis compare au corrigé et dis honnêtement si tu l’as réussi. Pas de points, pas de série à ne pas casser.</p>`;
+  if(P.last&&nameOf(P.last))h+=`<h2>Reprendre</h2><div class="list">${row(P.last,`<small>Ch. ${chOf(P.last).num}</small>`)}</div>`;
+  h+=`<h2>À retravailler</h2>`+(todo.length?'<div class="list">'+todo.slice(0,6).map(s=>row(s.code,`<small>Ch. ${chOf(s.code).num}</small>`)).join('')+'</div>':`<p class="empty">Rien pour l’instant. Les savoir-faire que tu réussis « avec aide » ou pas du tout apparaîtront ici.</p>`);
+  if(next)h+=`<h2>Une idée pour aujourd’hui</h2><div class="list">${row(next.code,`<small>Ch. ${chOf(next.code).num}</small>`)}</div>`;
+  h+=`<h2>Les chapitres</h2><div class="list">`+CHAPTERS.map(ch=>`<a class="row" href="#c${ch.num}"><code>${ch.num}</code><span>${ch.title}</span><small>${ch.skills.filter(k=>lastOf(k[0])=='s').length} / ${ch.skills.length} réussis seul</small></a>`).join('')+`</div>`;
+  h+=`<p class="note">Ta progression reste dans ce navigateur, sur cet appareil. Rien n’est envoyé nulle part.</p>`;
+  return h;
+}
+function vChapter(n){
+  const ch=CHAPTERS.find(c=>c.num==n);if(!ch)return vToday();
+  return `<p class="crumb"><a href="#aujourdhui">Aujourd’hui</a> / Chapitre ${ch.num}</p><h1>${ch.title}</h1><p class="lead">${ch.skills.length} savoir-faire. Chaque question est tirée au hasard : tu peux en refaire autant que tu veux.</p><h2>Savoir-faire</h2><div class="list">`+ch.skills.map(([c])=>row(c,`<code>${c}</code>`)).join('')+`</div>`;
+}
+
+let cur=null;
+function vSkill(code){
+  const ch=chOf(code);if(!ch)return vToday();
+  P.last=code;save();
+  const i=ALL_SKILLS.findIndex(s=>s.code==code);let pv=ALL_SKILLS[i-1],nx=ALL_SKILLS[i+1];if(pv&&chOf(pv.code)!==ch)pv=null;if(nx&&chOf(nx.code)!==ch)nx=null;
+  setTimeout(newQ,0);
+  return `<p class="crumb"><a href="#aujourdhui">Aujourd’hui</a> / <a href="#c${ch.num}">Chapitre ${ch.num} · ${ch.title}</a></p>
+  <h1>${nameOf(code)}</h1>
+  <div class="meta"><code>${code}</code><span id="hist"></span></div>
+  <div class="card">
+    <div class="pane"><div class="lab">Question</div><div id="question-text"></div></div>
+    <div id="ans"><div class="pane"><div class="lab ok">Corrigé</div><div id="answer-text"></div>
+      <div class="eval"><p>Tu l’as réussi ?</p><div class="opts"><button class="opt s" data-r="s">Seul</button><button class="opt a" data-r="a">Avec un peu d’aide</button><button class="opt n" data-r="n">Pas réussi</button></div><p id="done"></p></div></div></div>
+    <div class="actions"><button class="btn pri" id="show">Voir le corrigé</button><button class="btn push" id="next">Autre question →</button></div>
+  </div>
+  <div class="pn"><span>${pv?`<a href="#${pv.code}">← ${pv.name}</a>`:''}</span><span style="text-align:right">${nx?`<a href="#${nx.code}">${nx.name} →</a>`:''}</span></div>`;
+}
+function paintHist(){
+  const h=hist(cur.code).slice(-8);
+  $('hist').innerHTML=h.length?`Tes dernières réponses<span class="hist">${h.map(r=>`<i class="dot ${r}" title="${LBL[r]}"></i>`).join('')}</span>`:'Pas encore fait';
+}
+function newQ(){
+  const code=location.hash.slice(1);
+  cur={code,done:false};
+  $('ans').classList.remove('on');$('answer-text').innerHTML='';
+  $('show').style.display='';$('show').disabled=false;
+  $('next').classList.remove('pri');
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=false;b.classList.remove('sel')});
+  $('done').textContent='';
+  paintHist();
+  const gen=G[code];
+  if(!gen){$('question-text').innerHTML='<div class="error-box">Ce savoir-faire n’est pas encore disponible.</div>';$('show').disabled=true;return}
+  const {question,correction}=gen();
+  $('answer-text').dataset.raw=correction;
+  renderContent(question,$('question-text'));
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='show'){const a=$('answer-text');renderContent(a.dataset.raw||'',a);$('ans').classList.add('on');t.style.display='none';$('ans').scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(t.id==='next')newQ();
+  else if(t.classList.contains('opt')&&cur&&!cur.done){
+    cur.done=true;const r=t.dataset.r;
+    const e2=P.p[cur.code]||(P.p[cur.code]={h:[]});e2.h.push(r);e2.h=e2.h.slice(-30);save();
+    document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.classList.toggle('sel',b===t)});
+    $('done').textContent='C’est noté. Tu retrouves ton historique en haut de la fiche.';
+    $('next').classList.add('pri');paintHist();refreshSide();
+  }
+});
+function randomSkill(){
+  const c=ALL_SKILLS.filter(s=>s.code!=(cur&&cur.code)&&G[s.code]);
+  location.hash=c[Math.floor(Math.random()*c.length)].code;
+}
+function route(){
+  const h=location.hash.slice(1);let html;
+  cur=null;
+  if(!h||h==='aujourdhui')html=vToday();
+  else if(/^c\d+$/.test(h))html=vChapter(+h.slice(1));
+  else html=vSkill(h);
+  $('view').innerHTML=html;window.scrollTo(0,0);
+  document.body.classList.remove('menu');
+  const sk=chOf(h),cn=/^c\d+$/.test(h)?+h.slice(1):sk&&sk.num;
+  $('nav-today').classList.toggle('on',!h||h==='aujourdhui');
+  document.querySelectorAll('.sk-i').forEach(a=>a.classList.toggle('on',a.dataset.code==h));
+  document.querySelectorAll('.ch').forEach(d=>{const on=d.dataset.n==cn;d.classList.toggle('open',on||d.classList.contains('open')&&!!$('q-search').value);d.querySelector('.ch-t').classList.toggle('on',on)});
+}
+window.addEventListener('hashchange',route);
+(function(){const d=new Date();$('date').textContent=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')})();
+refreshSide();route();
+</script>
+</body>
+</html>
