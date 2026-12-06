@@ -203,6 +203,7 @@ h2{font:500 .72rem 'DM Sans';text-transform:uppercase;letter-spacing:.09em;color
 :root[data-theme="dark"] .list .chip.n{border-color:#6b3a31}
 :root[data-theme="dark"] #toast{color:#171614}
 :root[data-theme="dark"] .modal{background:rgba(0,0,0,.55)}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:.6em 0;margin:.4em 0}
 /* Figures (SVG) : mêmes couleurs, adaptées au fond sombre */
 :root[data-theme="dark"] svg [stroke="#1a1714"]{stroke:#ecebe6}
 :root[data-theme="dark"] svg [fill="#1a1714"]{fill:#ecebe6}
@@ -2276,6 +2277,7 @@ function fBuildTex(corrOnly){
 \\usepackage[a4paper,margin=1.8cm]{geometry}
 \\usepackage{enumitem}
 \\usepackage{multicol}
+\\usepackage{cancel}
 \\pagestyle{empty}
 \\setlength{\\parindent}{0pt}
 \\setlength{\\parskip}{0.4em}
