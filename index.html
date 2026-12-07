@@ -646,6 +646,89 @@ function symFigureSVG(f, rot, mode) {
   return `<svg viewBox="0 ${y0.toFixed(1)} 360 ${(y1 - y0).toFixed(1)}" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:400px;display:block;margin:4px auto;"><g transform="translate(180 150) scale(1.25) rotate(${rot})">${body}</g>${marks}</svg>`;
 }
 
+// ── Outils « fractions » ───────────────────────────────────────────────────
+const _qGcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const _qLcm = (a, b) => a / _qGcd(a, b) * b;
+const _qRed = f => { const g = _qGcd(f.n, f.d) || 1; return { n: f.n / g, d: f.d / g }; };
+const _qIn  = f => f.d === 1 ? _sg(f.n) : `\\dfrac{${f.n}}{${f.d}}`;                                              // signe dans le numérateur
+const _qTex = f => f.d === 1 ? `${f.n}` : (f.n < 0 ? `-\\dfrac{${-f.n}}{${f.d}}` : `\\dfrac{${f.n}}{${f.d}}`);  // signe devant
+const _qFac = n => { const f = []; let t = n; for (let p = 2; p * p <= t; p++) while (t % p === 0) { f.push(p); t /= p; } if (t > 1) f.push(t); return f; };
+const _qCop = (d, lo, hi) => { let n; do { n = rand(lo, hi); } while (_qGcd(n, d) !== 1); return n; };       // numérateur premier avec d
+const _qBig = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');                                          // 10 000
+const _qDec = x => String(x).replace('.', '{,}');                                                              // 0,25
+const _qChain = lines => lines.filter((l, i) => i === 0 || l !== lines[i - 1]).join(' = ');                    // étapes sur UNE ligne
+// Simplification d'une fraction : avec des multiplications (mul = true) ou des divisions (mul = false)
+const _qSimp = (num, L, r, mul) => { const g = _qGcd(num, L); return mul ? `\\dfrac{${r.n} \\times ${g}}{${r.d} \\times ${g}}` : `\\dfrac{${num} \\div ${g}}{${L} \\div ${g}}`; };
+
+// Étapes de « f op g » (op : '+' ou '-') : renvoie les lignes suivantes + le résultat simplifié
+function _qAddLines(f, op, g, short, mul) {
+  const s = op === '+' ? 1 : -1, L = _qLcm(f.d, g.d), k1 = L / f.d, k2 = L / g.d;
+  const a = f.n * k1, b = g.n * k2, num = a + s * b;
+  const part = (x, k, d) => k === 1 ? `\\dfrac{${x}}{${d}}` : `\\dfrac{${x} \\times ${k}}{${d} \\times ${k}}`;
+  const lines = [];
+  if (f.d !== g.d) {
+    lines.push(`${part(f.n, k1, f.d)} ${op} ${part(g.n, k2, g.d)}`);
+    if (!short) lines.push(`\\dfrac{${a}}{${L}} ${op} \\dfrac{${b}}{${L}}`);
+  }
+  lines.push(`\\dfrac{${a} ${op} ${_sg(g.n * k2)}}{${L}}`);
+  lines.push(`\\dfrac{${num}}{${L}}`);
+  const r = _qRed({ n: num, d: L });
+  if (r.d !== L) lines.push(_qSimp(num, L, r, mul));
+  lines.push(_qTex(r));
+  return { lines, res: r, L };
+}
+// Étapes de « f × g »
+function _qMulLines(f, g, short, mul) {
+  const N = f.n * g.n, D = f.d * g.d, r = _qRed({ n: N, d: D });
+  const lines = [`\\dfrac{${f.n} \\times ${_sg(g.n)}}{${f.d} \\times ${g.d}}`];
+  if (short) {                                   // on calcule le produit AVANT de simplifier
+    if (D === 1) lines.push(_qIn(r));
+    else { lines.push(`\\dfrac{${N}}{${D}}`); if (r.d !== D) lines.push(_qIn(r)); }
+    return { lines, res: r };
+  }
+  lines.push(`\\dfrac{${N}}{${D}}`);
+  if (r.d !== D) lines.push(_qSimp(N, D, r, mul));
+  lines.push(_qTex(r));
+  return { lines, res: r };
+}
+// Étapes de « f ÷ g » (on multiplie par l'inverse)
+function _qDivLines(f, g, short, mul) {
+  const inv = { n: g.n < 0 ? -g.d : g.d, d: Math.abs(g.n) };
+  const m = _qMulLines(f, inv, short, mul);
+  return { lines: [`${_qIn(f)} \\times ${_qIn(inv)}`, ...m.lines], res: m.res };
+}
+const _qSigns = (a, b, w) => (a < 0) === (b < 0)
+  ? `Les deux fractions ont le même signe : le ${w} est positif.`
+  : `Les deux fractions sont de signes différents : le ${w} est négatif.`;
+
+// ── Outils « relatifs » (SF 44 à 46) ───────────────────────────────────────
+// Écriture des termes : 1er terme  (+7) / (-3)  ou  7 / -3 (sans parenthèses, sans « + »)
+//                       2e terme   (+4) / (-5)  ou  4 (si positif, sans parenthèses)
+const _rFirst  = (x, paren) => paren ? `(${x < 0 ? '-' : '+'}${Math.abs(x)})` : `${x}`;
+const _rSecond = (y, paren) => (paren || y < 0) ? `(${y < 0 ? '-' : '+'}${Math.abs(y)})` : `${y}`;
+const _rDedupe = arr => arr.filter((s, i) => i === 0 || s !== arr[i - 1]);
+// Étapes qui suivent « x + v » (calcul avec les distances à zéro) : ex. -(7 - 3) puis -4
+const _rSteps = (x, v) => {
+  const s = x + v, A = Math.abs(x), B = Math.abs(v);
+  if (s === 0) return ['0'];
+  if (x < 0 && v < 0) return [`-(${A} + ${B})`, `${s}`];
+  if (x > 0 && v > 0) return [`${A} + ${B}`, `${s}`];
+  const hi = Math.max(A, B), lo = Math.min(A, B);
+  return [s < 0 ? `-(${hi} - ${lo})` : `${hi} - ${lo}`, `${s}`];
+};
+
+// (utilisés par le SF 46 : les nombres sont manipulés en dixièmes, entiers)
+const _rNum = t => { const a = Math.abs(t); return a % 10 === 0 ? `${a / 10}` : `${Math.floor(a / 10)}{,}${a % 10}`; };
+const _rSgn = t => (t < 0 ? '-' : '+') + _rNum(t);
+const _rPar = t => `(${_rSgn(t)})`;
+const _rRes = t => t === 0 ? '0' : _rSgn(t);
+const _rMag = (maxInt, decP) => {
+  if (Math.random() < decP) { let a; do { a = rand(1, Math.min(maxInt, 9) * 10 + 9); } while (a % 10 === 0); return a; }
+  return rand(1, maxInt) * 10;
+};
+const _rAligned = lines => `$$\\begin{aligned}\n  A &= ${lines[0]}${lines.slice(1).map(l => ` \\\\[3pt]\n  &= ${l}`).join('')}\n\\end{aligned}$$`;
+
+
 // ── GENERATORS ────────────────────────────────────────────────────────────────
 // Each returns { question:string, correction:string }
 // Both are pure Markdown+LaTeX strings, no API needed.
@@ -1724,207 +1807,77 @@ G[43] = () => {
   };
 };
 
+// ── SF 44 : Additionner deux nombres relatifs ──────────────────────────────
 G[44] = () => {
-  const x = rand(-6, 6);
-  const y = rand(-5, 5);
-  const margin = 24;
-  const cellW = 20;
-  const cellH = 20;
-  const cols = 13;
-  const rows = 11;
-  const ext = 10;   // les axes dépassent de la grille : la flèche ne cache plus un point situé en bordure
-  const W = margin * 2 + cellW * (cols - 1);
-  const H = margin * 2 + cellH * (rows - 1);
-  const px = xVal => margin + (xVal + 6) * cellW;
-  const py = yVal => margin + (5 - yVal) * cellH;
-  const ox = px(0), oy = py(0);
-
-  const makeGrid = () => {
-    let gridLines = '';
-    for (let i = -6; i <= 6; i++) {
-      gridLines += `<line x1="${px(i)}" y1="${margin}" x2="${px(i)}" y2="${H - margin}" stroke="#ddd8cf" stroke-width="0.8"/>`;
-    }
-    for (let j = -5; j <= 5; j++) {
-      gridLines += `<line x1="${margin}" y1="${py(j)}" x2="${W - margin}" y2="${py(j)}" stroke="#ddd8cf" stroke-width="0.8"/>`;
-    }
-    return gridLines;
-  };
-
-  const axes = `
-    <line x1="${margin}" y1="${oy}" x2="${W - margin + ext}" y2="${oy}" stroke="#1a1714" stroke-width="1"/>
-    <line x1="${ox}" y1="${margin - ext}" x2="${ox}" y2="${H - margin}" stroke="#1a1714" stroke-width="1"/>
-    <polygon points="${W - margin + ext},${oy} ${W - margin + ext - 6},${oy - 3} ${W - margin + ext - 6},${oy + 3}" fill="#1a1714"/>
-    <polygon points="${ox},${margin - ext} ${ox - 3},${margin - ext + 6} ${ox + 3},${margin - ext + 6}" fill="#1a1714"/>
-  `;
-
-  // Le « 1 » de chaque axe est masqué quand le repère vert écrit déjà ce même « 1 » au même endroit
-  const makeTicksX = (skipOne) => {
-    let t = '';
-    for (let i = -6; i <= 5; i++) {
-      t += `<line x1="${px(i)}" y1="${oy - 3}" x2="${px(i)}" y2="${oy + 3}" stroke="#1a1714" stroke-width="1"/>`;
-    }
-    if (!skipOne) t += `<text x="${px(1)}" y="${oy + 15}" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#1a1714">1</text>`;
-    return t;
-  };
-
-  const makeTicksY = (skipOne) => {
-    let t = '';
-    for (let j = -5; j <= 4; j++) {
-      t += `<line x1="${ox - 3}" y1="${py(j)}" x2="${ox + 3}" y2="${py(j)}" stroke="#1a1714" stroke-width="1"/>`;
-    }
-    if (!skipOne) t += `<text x="${ox - 10}" y="${py(1) + 4}" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#1a1714">1</text>`;
-    return t;
-  };
-
-  const labelO = `<text x="${ox - 10}" y="${oy + 12}" font-family="Lora,serif" font-size="10" fill="#1a1714">0</text>`;
-
-  const labelAxes = `
-    <text x="${W - margin + ext + 5}" y="${oy + 3}" font-family="Lora,serif" font-size="10" fill="#1a1714" font-style="italic">x</text>
-    <text x="${ox + 8}" y="${margin - ext + 7}" font-family="Lora,serif" font-size="10" fill="#1a1714" font-style="italic">y</text>
-  `;
-
-  const ptX = px(x), ptY = py(y);
-  const labelOffX = x >= 4 ? -12 : 4;
-  const labelOffY = y >= 4 ? 13 : -3;
-
-  const point = `
-    <circle cx="${ptX}" cy="${ptY}" r="2" fill="#c0392b"/>
-    <text x="${ptX + labelOffX}" y="${ptY + labelOffY}" font-family="Lora,serif" font-size="11" font-weight="600" fill="#c0392b">A</text>
-  `;
-
-  // Lignes pointillées vertes : du point vers chaque axe
-  const green = '#27694a';
-  const dottedLines = `
-    <line x1="${ptX}" y1="${ptY}" x2="${ptX}" y2="${oy}" stroke="${green}" stroke-width="1" stroke-dasharray="3,2"/>
-    ${x !== 0 ? `<text x="${ptX}" y="${y < 0 ? oy - 5 : oy + 15}" text-anchor="middle" font-family="Lora,serif" font-size="10" font-weight="600" fill="${green}">${x}</text>` : ''}
-    <line x1="${ptX}" y1="${ptY}" x2="${ox}" y2="${ptY}" stroke="${green}" stroke-width="1" stroke-dasharray="3,2"/>
-    ${y !== 0 ? `<text x="${x < 0 ? ox + 5 : ox - 10}" y="${ptY + 4}" text-anchor="${x < 0 ? 'start' : 'middle'}" font-family="Lora,serif" font-size="10" font-weight="600" fill="${green}">${y}</text>` : ''}
-  `;
-
-  const svgBase = (showPoint, showDots) => {
-    const skipX = showDots && x === 1 && y >= 0;
-    const skipY = showDots && y === 1 && x >= 0;
-    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="max-width:100%; display:block; margin:-20px auto -20px;">
-    ${makeGrid()}
-    ${axes}
-    ${makeTicksX(skipX)}
-    ${makeTicksY(skipY)}
-    ${labelO}
-    ${labelAxes}
-    ${showDots ? dottedLines : ''}
-    ${showPoint ? point : ''}
-  </svg>`;
-  };
-
+  const kind = pick(['neg', 'neg', 'neg', 'pos', 'diff', 'diff', 'diff', 'diff', 'diff', 'diff', 'opp']);
+  let x, y;
+  if (kind === 'opp') { x = (Math.random() < 0.5 ? -1 : 1) * rand(1, 19); y = -x; }
+  else {
+    do {
+      const m1 = rand(1, 19), m2 = rand(1, 19);
+      if (kind === 'neg') { x = -m1; y = -m2; }
+      else if (kind === 'pos') { x = m1; y = m2; }
+      else { const s = Math.random() < 0.5 ? -1 : 1; x = s * m1; y = -s * m2; }
+    } while (kind === 'diff' && Math.abs(x) === Math.abs(y));
+  }
+  const expr = `${_rFirst(x, Math.random() < 0.5)} + ${_rSecond(y, Math.random() < 0.5)}`;
   return {
-    question: `Quelles sont les coordonnées du point $A$ dans le repère ci-dessous ?\n\n${svgBase(true, false)}`,
-    correction: `Le point $A$ a pour coordonnées :\n\n$$A\\,(${x}\\,;\\,${y})$$\n\nL'abscisse de $A$ est $${x}$ (position sur l'axe horizontal) et l'ordonnée de $A$ est $${y}$ (position sur l'axe vertical) :\n\n${svgBase(true, true)}`
+    question: `Calculer :\n\n$$${expr}$$`,
+    correction: `$$${_rDedupe([expr, ..._rSteps(x, y)]).join(' = ')}$$`
   };
 };
 
+
+// ── SF 45 : Soustraire deux nombres relatifs ───────────────────────────────
 G[45] = () => {
-  const x = rand(-6, 6);
-  const y = rand(-5, 5);
-  const margin = 24;
-  const cellW = 20;
-  const cellH = 20;
-  const cols = 13;
-  const rows = 11;
-  const ext = 10;   // les axes dépassent de la grille : la flèche ne cache plus un point situé en bordure
-  const W = margin * 2 + cellW * (cols - 1);
-  const H = margin * 2 + cellH * (rows - 1);
-  const px = xVal => margin + (xVal + 6) * cellW;
-  const py = yVal => margin + (5 - yVal) * cellH;
-  const ox = px(0), oy = py(0);
-
-  const makeGrid = () => {
-    let gridLines = '';
-    for (let i = -6; i <= 6; i++) {
-      gridLines += `<line x1="${px(i)}" y1="${margin}" x2="${px(i)}" y2="${H - margin}" stroke="#ddd8cf" stroke-width="0.8"/>`;
-    }
-    for (let j = -5; j <= 5; j++) {
-      gridLines += `<line x1="${margin}" y1="${py(j)}" x2="${W - margin}" y2="${py(j)}" stroke="#ddd8cf" stroke-width="0.8"/>`;
-    }
-    return gridLines;
-  };
-
-  const axes = `
-    <line x1="${margin}" y1="${oy}" x2="${W - margin + ext}" y2="${oy}" stroke="#1a1714" stroke-width="1"/>
-    <line x1="${ox}" y1="${margin - ext}" x2="${ox}" y2="${H - margin}" stroke="#1a1714" stroke-width="1"/>
-    <polygon points="${W - margin + ext},${oy} ${W - margin + ext - 6},${oy - 3} ${W - margin + ext - 6},${oy + 3}" fill="#1a1714"/>
-    <polygon points="${ox},${margin - ext} ${ox - 3},${margin - ext + 6} ${ox + 3},${margin - ext + 6}" fill="#1a1714"/>
-  `;
-
-  // Le « 1 » de chaque axe est masqué quand le repère vert écrit déjà ce même « 1 » au même endroit
-  const makeTicksX = (skipOne) => {
-    let t = '';
-    for (let i = -6; i <= 5; i++) {
-      t += `<line x1="${px(i)}" y1="${oy - 3}" x2="${px(i)}" y2="${oy + 3}" stroke="#1a1714" stroke-width="1"/>`;
-    }
-    if (!skipOne) t += `<text x="${px(1)}" y="${oy + 15}" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#1a1714">1</text>`;
-    return t;
-  };
-
-  const makeTicksY = (skipOne) => {
-    let t = '';
-    for (let j = -5; j <= 4; j++) {
-      t += `<line x1="${ox - 3}" y1="${py(j)}" x2="${ox + 3}" y2="${py(j)}" stroke="#1a1714" stroke-width="1"/>`;
-    }
-    if (!skipOne) t += `<text x="${ox - 10}" y="${py(1) + 4}" text-anchor="middle" font-family="Lora,serif" font-size="10" fill="#1a1714">1</text>`;
-    return t;
-  };
-
-  const labelO = `<text x="${ox - 10}" y="${oy + 12}" font-family="Lora,serif" font-size="10" fill="#1a1714">0</text>`;
-
-  const labelAxes = `
-    <text x="${W - margin + ext + 5}" y="${oy + 3}" font-family="Lora,serif" font-size="10" fill="#1a1714" font-style="italic">x</text>
-    <text x="${ox + 8}" y="${margin - ext + 7}" font-family="Lora,serif" font-size="10" fill="#1a1714" font-style="italic">y</text>
-  `;
-
-  const ptX = px(x), ptY = py(y);
-  const labelOffX = x >= 4 ? -12 : 4;
-  const labelOffY = y >= 4 ? 13 : -3;
-
-  const point = `
-    <circle cx="${ptX}" cy="${ptY}" r="2" fill="#c0392b"/>
-    <text x="${ptX + labelOffX}" y="${ptY + labelOffY}" font-family="Lora,serif" font-size="11" font-weight="600" fill="#c0392b">A</text>
-  `;
-
-  // Lignes pointillées vertes : du point vers chaque axe
-  const green = '#27694a';
-  const dottedLines = `
-    <line x1="${ptX}" y1="${ptY}" x2="${ptX}" y2="${oy}" stroke="${green}" stroke-width="1" stroke-dasharray="3,2"/>
-    ${x !== 0 ? `<text x="${ptX}" y="${y < 0 ? oy - 5 : oy + 15}" text-anchor="middle" font-family="Lora,serif" font-size="10" font-weight="600" fill="${green}">${x}</text>` : ''}
-    <line x1="${ptX}" y1="${ptY}" x2="${ox}" y2="${ptY}" stroke="${green}" stroke-width="1" stroke-dasharray="3,2"/>
-    ${y !== 0 ? `<text x="${x < 0 ? ox + 5 : ox - 10}" y="${ptY + 4}" text-anchor="${x < 0 ? 'start' : 'middle'}" font-family="Lora,serif" font-size="10" font-weight="600" fill="${green}">${y}</text>` : ''}
-  `;
-
-  const svgBase = (showPoint, showDots) => {
-    const skipX = showDots && x === 1 && y >= 0;
-    const skipY = showDots && y === 1 && x >= 0;
-    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="max-width:100%; display:block; margin:-20px auto -20px;">
-    ${makeGrid()}
-    ${axes}
-    ${makeTicksX(skipX)}
-    ${makeTicksY(skipY)}
-    ${labelO}
-    ${labelAxes}
-    ${showDots ? dottedLines : ''}
-    ${showPoint ? point : ''}
-  </svg>`;
-  };
-
+  let x, y;
+  do {
+    x = (Math.random() < 0.5 ? -1 : 1) * rand(1, 19);
+    y = (Math.random() < 0.5 ? -1 : 1) * rand(1, 19);
+  } while (x === y);
+  const p1 = Math.random() < 0.5, c = -y;                         // x - y = x + (opposé de y)
+  const expr = `${_rFirst(x, p1)} - ${_rSecond(y, true)}`;
   return {
-    question: `Placer le point $A$ de coordonnées $(${x}\\,;\\,${y})$ dans le repère ci-dessous :\n\n${svgBase(false, false)}`,
-    correction: `L'abscisse de $A$ est $${x}$ (position sur l'axe horizontal) et l'ordonnée de $A$ est $${y}$ (position sur l'axe vertical) :\n\n${svgBase(true, true)}`
+    question: `Calculer :\n\n$$${expr}$$`,
+    correction: `$$${_rDedupe([expr, `${_rFirst(x, p1)} + ${_rSecond(c, true)}`, ..._rSteps(x, c)]).join(' = ')}$$`
   };
+};
+
+
+// ── SF 46 : Effectuer un calcul complexe de nombres relatifs ───────────────
+G[46] = () => {
+  for (let t = 0; t < 1000; t++) {
+    const n = pick([3, 3, 4]);
+    const ops = Array.from({ length: n - 1 }, () => pick(['+', '-']));
+    if (!ops.includes('-')) continue;                              // on garde toujours au moins une soustraction
+    const x = Array.from({ length: n }, () => (Math.random() < 0.5 ? -1 : 1) * _rMag(19, 0));   // entiers de -19 à 19 (sans 0)
+    const u = x.map((v, i) => i === 0 || ops[i - 1] === '+' ? v : -v);       // termes une fois les soustractions transformées
+    const sums = []; let run = u[0];
+    for (let i = 1; i < n; i++) { run += u[i]; sums.push(run); }
+    if (sums.some(v => Math.abs(v) > 300)) continue;               // résultats intermédiaires et final raisonnables (≤ 30)
+    const expr = x.map((v, i) => i === 0 ? _rPar(v) : ` ${ops[i - 1]} ${_rPar(v)}`).join('');
+    const trans = u.map((v, i) => i === 0 ? _rPar(v) : ` + ${_rPar(v)}`).join('');
+    const lines = [expr, trans];
+    for (let k = 1; k < n; k++) {
+      const v = sums[k - 1];
+      lines.push(k < n - 1
+        ? `${v === 0 ? '0' : _rPar(v)}${u.slice(k + 1).map(w => ` + ${_rPar(w)}`).join('')}`
+        : _rRes(v));
+    }
+    return {
+      question: `Calculer :\n\n$$A = ${expr}$$`,
+      correction: `On transforme les soustractions en additions (on ajoute l'opposé), puis on calcule de gauche à droite :\n\n${_rAligned(lines)}`
+    };
+  }
+  return { question: `Calculer :\n\n$$A = (+5) - (-3) + (-4)$$`,
+           correction: `On transforme les soustractions en additions (on ajoute l'opposé), puis on calcule de gauche à droite :\n\n${_rAligned(['(+5) - (-3) + (-4)', '(+5) + (+3) + (-4)', '(+8) + (-4)', '+4'])}` };
 };
 
 const CHAPTERS = [
   {num:1,title:"Arithmétique",skills:[[11,"Effectuer une division euclidienne"],[12,"Identifier si un nombre est multiple/diviseur d’un autre"],[13,"Déterminer la liste des diviseurs d’un nombre"],[14,"Déterminer la divisibilité d’un nombre avec les critères de divisibilité"]]},
   {num:2,title:"Symétries",skills:[[21,"Construire le symétrique d’une figure par symétrie axiale"],[22,"Construire le symétrique d’une figure par symétrie centrale"],[23,"Identifier des axes de symétrie"],[24,"Identifier un centre de symétrie"]]},
   {num:3,title:"Règles de calcul",skills:[[31,"Effectuer un calcul sans parenthèses et sans priorité"],[32,"Effectuer un calcul sans parenthèses et avec priorité"],[33,"Effectuer un calcul avec parenthèses"],[34,"Effectuer un calcul avec parenthèses doubles"],[35,"Identifier le type d’expression d’un calcul"]]},
-  {num:4,title:"Nombres relatifs I",skills:[[41,"Déterminer l’opposé d’un nombre"],[42,"Placer un nombre relatif sur une droite graduée"],[43,"Comparer des nombres relatifs"],[44,"Lire les coordonnées d’un point dans un repère"],[45,"Placer un point dans un repère"]]},
+  {num:4,title:"Nombres relatifs",skills:[[41,"Déterminer l’opposé d’un nombre"],[42,"Placer un nombre relatif sur une droite graduée"],[43,"Comparer des nombres relatifs"],[44,"Additionner deux nombres relatifs"],[45,"Soustraire deux nombres relatifs"],[46,"Effectuer un calcul complexe de nombres relatifs"]]},
 ];
 const ALL_SKILLS = CHAPTERS.flatMap(ch=>ch.skills.map(([code,name])=>({code,name})));
 
@@ -1972,8 +1925,9 @@ const KW={
   41:'opposé opposés nombre nombres relatif relatifs',
   42:'placer droite graduée nombre nombres relatif relatifs',
   43:'comparer comparaison nombre nombres relatif relatifs',
-  44:'lire coordonnée coordonnées point repère',
-  45:'placer coordonnée coordonnées point repère'
+  44:'additionner addition nombre nombres relatif relatifs',
+  45:'soustraire soustraction nombre nombres relatif relatifs',
+  46:'calcul calculer complexe nombre nombres relatif relatifs'
 };
 const toks=t=>norm(t).split(/[^a-z0-9]+/).filter(Boolean);
 const stem=w=>w.length>3?w.replace(/[sx]$/,''):w;
