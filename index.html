@@ -24,6 +24,20 @@
 <!-- marked.js pour le Markdown dans les corrections -->
 <script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
 
+<style>
+/* Chapitres à venir (titres grisés) / repère prof */
+#nav .chup{flex:none;opacity:.42;cursor:default;user-select:none}
+.chup .ch-t:hover{background:none}
+.lk{font:500 .6rem 'DM Mono',monospace;color:var(--faint);letter-spacing:.05em;margin-left:6px;text-transform:uppercase}
+:root[data-theme="dark"] .katex [style*="1f7a4f"],:root[data-theme="dark"] .katex [style*="31, 122, 79"]{color:#4fc08a !important}
+/* Menu de niveaux en haut à droite du cadre « Question » (SF proposant plusieurs niveaux) */
+.lab.has-lvl{display:flex;justify-content:space-between;align-items:center;gap:10px}
+select.lvl{font:inherit;font-size:.72rem;letter-spacing:.02em;text-transform:none;font-weight:400;color:var(--soft);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:4px 28px 4px 11px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.lvlw{position:relative;display:inline-flex;margin:-6px 0;max-width:60%}
+.lvlw::after{content:"";position:absolute;right:11px;top:50%;width:4px;height:4px;border:solid var(--soft);border-width:0 1.4px 1.4px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+select.lvl:hover{color:var(--ink)}
+select.lvl:focus{outline:none;border-color:var(--ink)}
+</style>
 <script>try{var t=localStorage.getItem('sf5_theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -706,6 +720,13 @@ const _qSigns = (a, b, w) => (a < 0) === (b < 0)
 //                       2e terme   (+4) / (-5)  ou  4 (si positif, sans parenthèses)
 const _rFirst  = (x, paren) => paren ? `(${x < 0 ? '-' : '+'}${Math.abs(x)})` : `${x}`;
 const _rSecond = (y, paren) => (paren || y < 0) ? `(${y < 0 ? '-' : '+'}${Math.abs(y)})` : `${y}`;
+// Phrase d'explication de « x + v » (selon les signes)
+const _rWhy = (x, v) => {
+  if (x + v === 0) return `Ces deux nombres sont opposés, donc leur somme est égale à $0$ :`;
+  if (x < 0 && v < 0) return `Les deux nombres sont négatifs (même signe), donc on additionne leurs distances à zéro et on garde le signe $-$ :`;
+  if (x > 0 && v > 0) return `Les deux nombres sont positifs, donc on les additionne :`;
+  return `Les deux nombres sont de signes différents, donc on soustrait leurs distances à zéro et on garde le signe du nombre qui a la plus grande distance à zéro :`;
+};
 const _rDedupe = arr => arr.filter((s, i) => i === 0 || s !== arr[i - 1]);
 // Étapes qui suivent « x + v » (calcul avec les distances à zéro) : ex. -(7 - 3) puis -4
 const _rSteps = (x, v) => {
@@ -1768,42 +1789,48 @@ G[42] = () => {
 };
 
 G[43] = () => {
-  // Nombre décimal (un chiffre après la virgule) de partie entière « units », jamais égal à 0
-  const makeNum = (sign, units) => {
-    let dec = rand(0, 9);
-    if (units === 0 && dec === 0) dec = rand(1, 9);
-    return sign * (units + dec / 10);
+  // Nombre en centièmes (entier) pour éviter les erreurs d'arrondi : -345 = -3,45
+  const fmt = h => {
+    const a = Math.abs(h), u = Math.floor(a / 100), f = a % 100;
+    const s = f === 0 ? `${u}` : f % 10 === 0 ? `${u}{,}${f / 10}` : `${u}{,}${String(f).padStart(2, '0')}`;   // 3 ; 3,4 ; 3,45 ; 3,05
+    return (h < 0 ? '-' : '') + s;
   };
+  const dec1 = () => rand(1, 9) * 10;                                  // un chiffre après la virgule  (ex. 0,7)
+  const dec2 = () => { let f; do { f = rand(1, 99); } while (f % 10 === 0); return f; };   // deux chiffres après la virgule, le dernier non nul (ex. 0,45 ; 0,05)
 
+  // Signes : 15 % un positif et un négatif, 30 % deux positifs, 55 % deux négatifs
   let sa, sb;
   const r = Math.random();
-  if (r < 0.2) {
-    // 20% : deux positifs
-    sa = 1; sb = 1;
-  } else if (r < 0.6) {
-    // 40% : un positif, un négatif
-    [sa, sb] = pick([[1, -1], [-1, 1]]);
-  } else {
-    // 40% : deux négatifs
-    sa = -1; sb = -1;
-  }
+  if (r < 0.15) [sa, sb] = pick([[1, -1], [-1, 1]]);
+  else if (r < 0.45) { sa = 1; sb = 1; }
+  else { sa = -1; sb = -1; }
 
   let a, b;
   do {
-    const ua = rand(0, 9);
-    const ub = Math.random() < 0.4 ? ua : rand(0, 9);   // 40 % : même partie entière (on compare alors les décimales)
-    a = makeNum(sa, ua);
-    b = makeNum(sb, ub);
-  } while (a === b);
+    const u = rand(0, 9);
+    const mode = Math.random();
+    let fa, fb;
+    if (mode < 0.40) {            // pièges : même partie entière, un nombre avec 2 décimales et l'autre avec 1 (ex. 3,45 et 3,7)
+      const x = rand(1, 9), y = rand(1, 9), t = pick(['plusGrand', 'meme', 'plusPetit']);
+      fa = x * 10 + y;                                                  // 0,xy
+      fb = t === 'plusGrand' ? Math.min(x + rand(1, 3), 9) * 10 : t === 'meme' ? x * 10 : Math.max(x - rand(1, 3), 1) * 10;
+    } else if (mode < 0.75) {     // même partie entière, décimales quelconques (1 ou 2 chiffres)
+      fa = Math.random() < 0.6 ? dec2() : dec1();
+      fb = Math.random() < 0.6 ? dec2() : dec1();
+    } else {                      // parties entières différentes
+      fa = Math.random() < 0.5 ? dec2() : dec1();
+      fb = Math.random() < 0.5 ? dec2() : dec1();
+    }
+    const ua = u, ub = mode < 0.75 ? u : rand(0, 9);
+    a = sa * (ua * 100 + fa);
+    b = sb * (ub * 100 + fb);
+    if (Math.random() < 0.5) [a, b] = [b, a];                            // ordre aléatoire
+  } while (a === b || a === 0 || b === 0);
 
-  const fmt = n => Number.isInteger(n) ? `${n}` : `${n.toFixed(1).replace('.', '{,}')}`;
-
-  const fa = fmt(a), fb = fmt(b);
   const symbol = a < b ? '<' : '>';
-
   return {
-    question: `Comparer :\n\n$$${fa} \\quad\\text{et}\\quad ${fb}$$`,
-    correction: `$$${fa} ${symbol} ${fb}$$`
+    question: `Comparer :\n\n$$${fmt(a)} \\quad\\text{et}\\quad ${fmt(b)}$$`,
+    correction: `$$${fmt(a)} ${symbol} ${fmt(b)}$$`
   };
 };
 
@@ -1823,7 +1850,7 @@ G[44] = () => {
   const expr = `${_rFirst(x, Math.random() < 0.5)} + ${_rSecond(y, Math.random() < 0.5)}`;
   return {
     question: `Calculer :\n\n$$${expr}$$`,
-    correction: `$$${_rDedupe([expr, ..._rSteps(x, y)]).join(' = ')}$$`
+    correction: `${_rWhy(x, y)}\n\n$$${_rDedupe([expr, ..._rSteps(x, y)]).join(' = ')}$$`
   };
 };
 
@@ -1839,7 +1866,7 @@ G[45] = () => {
   const expr = `${_rFirst(x, p1)} - ${_rSecond(y, true)}`;
   return {
     question: `Calculer :\n\n$$${expr}$$`,
-    correction: `$$${_rDedupe([expr, `${_rFirst(x, p1)} + ${_rSecond(c, true)}`, ..._rSteps(x, c)]).join(' = ')}$$`
+    correction: `Soustraire un nombre revient à ajouter son opposé.  \n${_rWhy(x, c)}\n\n$$${_rDedupe([expr, `${_rFirst(x, p1)} + ${_rSecond(c, true)}`, ..._rSteps(x, c)]).join(' = ')}$$`
   };
 };
 
@@ -1873,12 +1900,590 @@ G[46] = () => {
            correction: `On transforme les soustractions en additions (on ajoute l'opposé), puis on calcule de gauche à droite :\n\n${_rAligned(['(+5) - (-3) + (-4)', '(+5) + (+3) + (-4)', '(+8) + (-4)', '+4'])}` };
 };
 
+// ════════════════════════════════════════════════════════════════════════════
+//  CHAPITRES 5 à 8 (masqués) : Angles et triangles, Puissances, Parallélogrammes, Nombres rationnels
+// ════════════════════════════════════════════════════════════════════════════
+const _s5 = n => n < 0 ? `(${n})` : `${n}`;
+const _l5 = (code, n) => {                                                   // niveau choisi dans le menu (0 = « Tous niveaux » : tirage au hasard)
+  let l = 0;
+  try { if (typeof window !== 'undefined' && window._sfLevel && window._sfLevel[code] != null) l = +window._sfLevel[code]; else l = +localStorage.getItem('sf5_level_' + code) || 0; } catch (e) {}
+  return l >= 1 && l <= n ? l : rand(1, n);
+};
+const _an5 = (p, v, q) => `\\widehat{${p}${v}${q}}`;                         // angle  p v q  (sommet v)
+
+// ── Petite boîte à outils de géométrie (figures SVG, mêmes couleurs que le reste du site) ──
+const _gC = { ink: '#1a1714', red: '#c0392b', blue: '#2f3fc4', ang: '#2a6496' };
+const _gAdd = (p, q) => [p[0] + q[0], p[1] + q[1]];
+const _gSub = (p, q) => [p[0] - q[0], p[1] - q[1]];
+const _gMul = (k, p) => [k * p[0], k * p[1]];
+const _gLen = p => Math.hypot(p[0], p[1]);
+const _gMid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+const _gDt = (p, q) => p[0] * q[0] + p[1] * q[1];
+const _gUn = p => { const l = _gLen(p) || 1; return [p[0] / l, p[1] / l]; };
+const _gPol = (c, r, deg) => [c[0] + r * Math.cos(deg * Math.PI / 180), c[1] + r * Math.sin(deg * Math.PI / 180)];
+const _gRot = (p, deg) => { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+const _gProj = (p, a, b) => { const d = _gSub(b, a), t = _gDt(_gSub(p, a), d) / _gDt(d, d); return _gAdd(a, _gMul(t, d)); };   // pied de la perpendiculaire à (ab) passant par p
+const _gCirc = (a, b, c) => {                                                // centre du cercle circonscrit
+  const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]));
+  const ux = ((a[0] ** 2 + a[1] ** 2) * (b[1] - c[1]) + (b[0] ** 2 + b[1] ** 2) * (c[1] - a[1]) + (c[0] ** 2 + c[1] ** 2) * (a[1] - b[1])) / d;
+  const uy = ((a[0] ** 2 + a[1] ** 2) * (c[0] - b[0]) + (b[0] ** 2 + b[1] ** 2) * (a[0] - c[0]) + (c[0] ** 2 + c[1] ** 2) * (b[0] - a[0])) / d;
+  return [ux, uy];
+};
+const _f1 = x => x.toFixed(1);
+const _gLine = (T, p, q, col, w, dash) => { const a = T(p), b = T(q); return `<line x1="${_f1(a[0])}" y1="${_f1(a[1])}" x2="${_f1(b[0])}" y2="${_f1(b[1])}" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linecap="round"/>`; };
+const _gDot = (T, p, col) => { const a = T(p); return `<circle cx="${_f1(a[0])}" cy="${_f1(a[1])}" r="3" fill="${col}"/>`; };
+const _gName = (T, p, name, ref, d) => {                                     // nom d'un point, placé à l'opposé du point de référence
+  const a = T(p), r = T(ref), u = _gUn([a[0] - r[0], a[1] - r[1]]), k = d || 15;
+  return `<text x="${_f1(a[0] + u[0] * k)}" y="${_f1(a[1] + u[1] * k)}" text-anchor="middle" dominant-baseline="central" font-family="Lora,serif" font-size="14" font-style="italic" font-weight="600" fill="${_gC.ink}">${name}</text>`;
+};
+const _gLenL = (T, p, q, text, ref, col, t) => {                                // longueur écrite le long d'un segment, du côté opposé à ref
+  const a = T(p), b = T(q), r = T(ref), k = t == null ? 0.5 : t, m = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], d = [b[0] - a[0], b[1] - a[1]], l = _gLen(d) || 1;
+  let n = [-d[1] / l, d[0] / l];
+  if (n[0] * (r[0] - m[0]) + n[1] * (r[1] - m[1]) > 0) n = [-n[0], -n[1]];
+  let ang = Math.atan2(d[1], d[0]) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180;
+  const x = m[0] + n[0] * 13, y = m[1] + n[1] * 13;
+  return `<text x="${_f1(x)}" y="${_f1(y)}" text-anchor="middle" dominant-baseline="central" font-family="Lora,serif" font-size="12" fill="${col || _gC.red}" transform="rotate(${_f1(ang)} ${_f1(x)} ${_f1(y)})">${text}</text>`;
+};
+const _gArc = (T, v, p, q, r, label, col) => {                               // arc d'angle de sommet v, de la demi-droite [vp) à [vq)
+  const V = T(v), A = T(p), B = T(q), c = col || _gC.ang;
+  const a1 = Math.atan2(A[1] - V[1], A[0] - V[0]), a2raw = Math.atan2(B[1] - V[1], B[0] - V[0]);
+  let diff = a2raw - a1; while (diff > Math.PI) diff -= 2 * Math.PI; while (diff < -Math.PI) diff += 2 * Math.PI;
+  const e = a1 + diff, mid = a1 + diff / 2;
+  const x1 = V[0] + r * Math.cos(a1), y1 = V[1] + r * Math.sin(a1), x2 = V[0] + r * Math.cos(e), y2 = V[1] + r * Math.sin(e);
+  const lx = V[0] + (r + 15) * Math.cos(mid), ly = V[1] + (r + 15) * Math.sin(mid);
+  return `<path d="M ${_f1(x1)} ${_f1(y1)} A ${r} ${r} 0 0 ${diff > 0 ? 1 : 0} ${_f1(x2)} ${_f1(y2)}" fill="none" stroke="${c}" stroke-width="1.4"/>`
+    + (label ? `<text x="${_f1(lx)}" y="${_f1(ly)}" text-anchor="middle" dominant-baseline="central" font-family="Lora,serif" font-size="12" fill="${c}"${label === '?' ? ' font-weight="600"' : ''}>${label}</text>` : '');
+};
+const _gTick = (T, p, q, n) => {                                             // codage : n petits traits au milieu de [pq]
+  const a = T(p), b = T(q), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], u = _gUn([b[0] - a[0], b[1] - a[1]]), v = [-u[1], u[0]];
+  let o = '';
+  for (let i = 0; i < n; i++) { const k = (i - (n - 1) / 2) * 5, cx = m[0] + u[0] * k, cy = m[1] + u[1] * k; o += `<line x1="${_f1(cx + v[0] * 5)}" y1="${_f1(cy + v[1] * 5)}" x2="${_f1(cx - v[0] * 5)}" y2="${_f1(cy - v[1] * 5)}" stroke="${_gC.ink}" stroke-width="1.6"/>`; }
+  return o;
+};
+const _gRight = (T, v, p, q) => {                                            // angle droit en v
+  const V = T(v), A = _gUn(_gSub(T(p), V)), B = _gUn(_gSub(T(q), V)), s = 9;
+  const P1 = [V[0] + A[0] * s, V[1] + A[1] * s], P2 = [P1[0] + B[0] * s, P1[1] + B[1] * s], P3 = [V[0] + B[0] * s, V[1] + B[1] * s];
+  return `<polyline points="${_f1(P1[0])},${_f1(P1[1])} ${_f1(P2[0])},${_f1(P2[1])} ${_f1(P3[0])},${_f1(P3[1])}" fill="none" stroke="${_gC.red}" stroke-width="1.4"/>`;
+};
+const _gChev = (T, p, q, n) => {                                             // flèches « > » : côtés parallèles
+  const a = T(p), b = T(q), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], u = _gUn([b[0] - a[0], b[1] - a[1]]), v = [-u[1], u[0]];
+  let o = '';
+  for (let i = 0; i < n; i++) {
+    const k = (i - (n - 1) / 2) * 7, c = [m[0] + u[0] * k, m[1] + u[1] * k];
+    o += `<polyline points="${_f1(c[0] - u[0] * 3 + v[0] * 4)},${_f1(c[1] - u[1] * 3 + v[1] * 4)} ${_f1(c[0] + u[0] * 3)},${_f1(c[1] + u[1] * 3)} ${_f1(c[0] - u[0] * 3 - v[0] * 4)},${_f1(c[1] - u[1] * 3 - v[1] * 4)}" fill="none" stroke="${_gC.ink}" stroke-width="1.5"/>`;
+  }
+  return o;
+};
+const _gArcAround = (T, c, r, mid, span, col) => {                           // petit arc de cercle (compas) de centre c, rayon r (math), autour de la direction mid (degrés)
+  const a = _gPol(c, r, mid - span), b = _gPol(c, r, mid + span), A = T(a), B = T(b), R = _gLen(_gSub(T(_gPol(c, r, 0)), T(c)));
+  return `<path d="M ${_f1(A[0])} ${_f1(A[1])} A ${_f1(R)} ${_f1(R)} 0 0 0 ${_f1(B[0])} ${_f1(B[1])}" fill="none" stroke="${col || _gC.blue}" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+};
+function _gFig(pts, draw) {                                                  // cadre ajusté aux points ; draw(T) renvoie le contenu SVG
+  const pad = 40, W = 330, H = 230, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sc = Math.min((W - 2 * pad) / Math.max(x1 - x0, 1e-9), (H - 2 * pad) / Math.max(y1 - y0, 1e-9));
+  const w = (x1 - x0) * sc + 2 * pad, h = (y1 - y0) * sc + 2 * pad;
+  const T = p => [pad + (p[0] - x0) * sc, pad + (y1 - p[1]) * sc];
+  return `<svg viewBox="0 0 ${_f1(w)} ${_f1(h)}" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:${Math.round(w * 1.15)}px;display:block;margin:8px auto;">${draw(T, sc)}</svg>`;
+}
+const _gCen = pts => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+// Triangle de sommets P0, P1, P2 dont les angles valent a0, a1, a2 (degrés) ; rot : rotation, flip : symétrie
+const _triPts = (a0, a1, a2, rot, flip) => {
+  const r = Math.PI / 180, s0 = Math.sin(a0 * r), s1 = Math.sin(a1 * r), s2 = Math.sin(a2 * r);
+  let P = [[0, 0], [s2, 0], [s1 * Math.cos(a0 * r), s1 * Math.sin(a0 * r)]];
+  if (flip) P = P.map(p => [-p[0], p[1]]);
+  return P.map(p => _gRot(p, rot));
+};
+const _nm3 = () => pick([['A', 'B', 'C'], ['D', 'E', 'F'], ['E', 'F', 'G'], ['K', 'L', 'M'], ['M', 'N', 'P'], ['R', 'S', 'T'], ['U', 'V', 'W'], ['I', 'J', 'K']]);
+const _nm4 = () => pick([['A', 'B', 'C', 'D'], ['A', 'B', 'C', 'D'], ['E', 'F', 'G', 'H'], ['M', 'N', 'P', 'Q'], ['R', 'S', 'T', 'U'], ['I', 'J', 'K', 'L']]);
+const _D = '^\\circ';
+
+// ── SF 51 : Calculer la mesure d'un angle manquant ─────────────────────────
+G[51] = () => {
+  const lvl = _l5(51, 2), N = _nm3();
+  const ang = (i) => _an5(N[(i + 1) % 3], N[i], N[(i + 2) % 3]);              // angle au sommet N[i]
+  let a, labels, ticks = [], qtext, corr;
+  if (lvl === 1) {
+    let x, y, z;
+    do { x = rand(25, 95); y = rand(25, 95); z = 180 - x - y; } while (z < 20 || z > 110 || x === y || x === z || y === z);
+    a = [x, y, z].sort(() => Math.random() - 0.5);
+    const q = rand(0, 2), g = [0, 1, 2].filter(i => i !== q);
+    labels = a.map((v, i) => i === q ? '?' : `${v}°`);
+    qtext = `Dans le triangle $${N.join('')}$, on donne $${ang(g[0])} = ${a[g[0]]}${_D}$ et $${ang(g[1])} = ${a[g[1]]}${_D}$ :\n\n@@FIG@@\n\nCalculer la mesure de l'angle $${ang(q)}$`;
+    corr = `La somme des mesures des angles d'un triangle est égale à $180${_D}$ :\n\n$$\\begin{aligned}\n  ${ang(q)} &= 180${_D} - ${ang(g[0])} - ${ang(g[1])} \\\\[3pt]\n  &= 180${_D} - ${a[g[0]]}${_D} - ${a[g[1]]}${_D} \\\\[3pt]\n  &= ${a[q]}${_D}\n\\end{aligned}$$`;
+  } else {
+    const kind = pick(['equi', 'apex', 'apex', 'base', 'base', 'base2']);
+    const top = rand(0, 2), b1 = (top + 1) % 3, b2 = (top + 2) % 3;           // isocèle en N[top]
+    if (kind === 'equi') {
+      a = [60, 60, 60]; labels = ['', '', ''];
+      const q = rand(0, 2); labels[q] = '?';
+      ticks = [[0, 1, 1], [1, 2, 1], [2, 0, 1]];
+      qtext = `Le triangle $${N.join('')}$ est équilatéral :\n\n@@FIG@@\n\nCalculer la mesure de l'angle $${ang(q)}$`;
+      corr = `Le triangle $${N.join('')}$ est équilatéral : ses trois angles ont la même mesure.\n\nLa somme des mesures des angles d'un triangle est égale à $180${_D}$ :\n\n$$${ang(q)} = \\dfrac{180${_D}}{3} = 60${_D}$$`;
+    } else {
+      ticks = [[top, b1, 1], [top, b2, 1]];
+      if (kind === 'apex') {
+        const t = 2 * rand(10, 55), bs = (180 - t) / 2;                         // sommet 20° à 110°
+        a = []; a[top] = t; a[b1] = bs; a[b2] = bs; labels = ['', '', ''];
+        labels[top] = `${t}°`; labels[b1] = '?';
+        qtext = `Le triangle $${N.join('')}$ est isocèle en $${N[top]}$ et $${ang(top)} = ${t}${_D}$ :\n\n@@FIG@@\n\nCalculer la mesure de l'angle $${ang(b1)}$`;
+        corr = `Le triangle $${N.join('')}$ est isocèle en $${N[top]}$ : ses angles à la base sont égaux, donc $${ang(b1)} = ${ang(b2)}$\n\nLa somme des mesures des angles d'un triangle est égale à $180${_D}$ :\n\n$$\\begin{aligned}\n  ${ang(b1)} &= \\dfrac{180${_D} - ${ang(top)}}{2} \\\\[6pt]\n  &= \\dfrac{180${_D} - ${t}${_D}}{2} \\\\[6pt]\n  &= \\dfrac{${180 - t}${_D}}{2} \\\\[6pt]\n  &= ${bs}${_D}\n\\end{aligned}$$`;
+      } else {
+        const bs = rand(25, 80), t = 180 - 2 * bs;
+        a = []; a[top] = t; a[b1] = bs; a[b2] = bs; labels = ['', '', ''];
+        labels[b1] = `${bs}°`;
+        if (kind === 'base') {
+          labels[top] = '?';
+          qtext = `Le triangle $${N.join('')}$ est isocèle en $${N[top]}$ et $${ang(b1)} = ${bs}${_D}$ :\n\n@@FIG@@\n\nCalculer la mesure de l'angle $${ang(top)}$`;
+          corr = `Le triangle $${N.join('')}$ est isocèle en $${N[top]}$ : ses angles à la base sont égaux, donc $${ang(b2)} = ${ang(b1)} = ${bs}${_D}$\n\nLa somme des mesures des angles d'un triangle est égale à $180${_D}$ :\n\n$$\\begin{aligned}\n  ${ang(top)} &= 180${_D} - ${ang(b1)} - ${ang(b2)} \\\\[3pt]\n  &= 180${_D} - ${bs}${_D} - ${bs}${_D} \\\\[3pt]\n  &= ${t}${_D}\n\\end{aligned}$$`;
+        } else {
+          labels[b2] = '?';
+          qtext = `Le triangle $${N.join('')}$ est isocèle en $${N[top]}$ et $${ang(b1)} = ${bs}${_D}$ :\n\n@@FIG@@\n\nCalculer la mesure de l'angle $${ang(b2)}$`;
+          corr = `Le triangle $${N.join('')}$ est isocèle en $${N[top]}$ : ses angles à la base sont égaux.\n\nDonc, $${ang(b2)} = ${ang(b1)} = ${bs}${_D}$`;
+        }
+      }
+    }
+  }
+  const P = _triPts(a[0], a[1], a[2], rand(0, 359), Math.random() < 0.5), C = _gCen(P);
+  const fig = _gFig(P, T => {
+    let o = `<polygon points="${P.map(p => T(p).map(_f1).join(',')).join(' ')}" fill="none" stroke="${_gC.ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    ticks.forEach(([i, j, n]) => { o += _gTick(T, P[i], P[j], n); });
+    for (let i = 0; i < 3; i++) if (labels[i]) o += _gArc(T, P[i], P[(i + 1) % 3], P[(i + 2) % 3], 22, labels[i], labels[i] === '?' ? _gC.red : _gC.ang);
+    for (let i = 0; i < 3; i++) o += _gName(T, P[i], N[i], C, 16);
+    return o;
+  });
+  return { question: qtext.replace('@@FIG@@', fig), correction: corr };
+};
+
+// ── SF 52 : Construire un triangle avec deux longueurs et un angle ─────────
+G[52] = () => {
+  const N = _nm3(), v = rand(0, 2), V = N[v], U = N[(v + 1) % 3], W = N[(v + 2) % 3];
+  const l1 = rand(4, 8), l2 = rand(3, 7), t = pick([35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 100, 110, 120]);
+  const Pv = [0, 0], Pu = [l1, 0], Pw = _gPol(Pv, l2, t), Pe = _gPol(Pv, l2 * 1.3, t), C = _gCen([Pv, Pu, Pw]);
+  const fig = _gFig([Pv, Pu, Pw, Pe], T => {
+    let o = _gLine(T, Pw, Pe, _gC.blue, 1.2, '5,4');
+    o += `<polygon points="${[Pv, Pu, Pw].map(p => T(p).map(_f1).join(',')).join(' ')}" fill="none" stroke="${_gC.ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    o += _gArc(T, Pv, Pu, Pw, 24, `${t}°`) + _gLenL(T, Pv, Pu, `${l1} cm`, Pw) + _gLenL(T, Pv, Pw, `${l2} cm`, Pu);
+    return o + _gName(T, Pv, V, C, 16) + _gName(T, Pu, U, C, 16) + _gName(T, Pw, W, C, 16);
+  });
+  return {
+    question: `Construire le triangle $${N.join('')}$ tel que $${V}${U} = ${l1}$ cm, $${V}${W} = ${l2}$ cm et $${_an5(U, V, W)} = ${t}${_D}$`,
+    correction: `1. On trace le segment $[${V}${U}]$ de longueur $${l1}$ cm.\n2. On place le rapporteur en $${V}$ et on marque l'angle de $${t}${_D}$ : on trace la demi-droite $[${V}${W})$ (le point $${W}$ n'est pas encore placé).\n3. Sur cette demi-droite, on place le point $${W}$ tel que $${V}${W} = ${l2}$ cm.\n4. On trace le segment $[${U}${W}]$.\n\n${fig}`
+  };
+};
+
+// ── SF 53 : Construire un triangle avec une longueur et deux angles ────────
+G[53] = () => {
+  const N = _nm3(), k = rand(0, 2), P = N[k], Q = N[(k + 1) % 3], X = N[(k + 2) % 3];
+  const L = rand(4, 8);
+  let al, be; do { al = pick([30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80]); be = pick([30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80]); } while (al + be > 150 || al === be);
+  const Pp = [0, 0], Pq = [L, 0], vx = L * Math.sin(be * Math.PI / 180) / Math.sin((al + be) * Math.PI / 180), Px = _gPol(Pp, vx, al);
+  const Ep = _gAdd(Pp, _gMul(1.3, _gSub(Px, Pp))), Eq = _gAdd(Pq, _gMul(1.3, _gSub(Px, Pq))), C = _gCen([Pp, Pq, Px]);
+  const fig = _gFig([Pp, Pq, Px, Ep, Eq], T => {
+    let o = _gLine(T, Px, Ep, _gC.blue, 1.2, '5,4') + _gLine(T, Px, Eq, _gC.blue, 1.2, '5,4');
+    o += `<polygon points="${[Pp, Pq, Px].map(p => T(p).map(_f1).join(',')).join(' ')}" fill="none" stroke="${_gC.ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    o += _gArc(T, Pp, Pq, Px, 24, `${al}°`) + _gArc(T, Pq, Px, Pp, 24, `${be}°`) + _gLenL(T, Pp, Pq, `${L} cm`, Px);
+    return o + _gName(T, Pp, P, C, 16) + _gName(T, Pq, Q, C, 16) + _gName(T, Px, X, C, 16);
+  });
+  return {
+    question: `Construire le triangle $${N.join('')}$ tel que $${P}${Q} = ${L}$ cm, $${_an5(Q, P, X)} = ${al}${_D}$ et $${_an5(P, Q, X)} = ${be}${_D}$`,
+    correction: `1. On trace le segment $[${P}${Q}]$ de longueur $${L}$ cm.\n2. On place le rapporteur en $${P}$ et on trace la demi-droite faisant un angle de $${al}${_D}$ avec $[${P}${Q}]$.\n3. On place le rapporteur en $${Q}$ et on trace la demi-droite faisant un angle de $${be}${_D}$ avec $[${Q}${P}]$, du même côté de $(${P}${Q})$.\n4. Les deux demi-droites se coupent en $${X}$ : c'est le troisième sommet du triangle.\n\n${fig}`
+  };
+};
+
+// ── SF 54, 55, 56 : Tracer les médiatrices, les hauteurs, les médianes d'un triangle ──
+function _triFig5(obtuse) {                                                  // triangle « propre » : { N, P (3 points) }
+  let a;
+  for (let i = 0; i < 500; i++) {
+    if (obtuse) { const o = rand(98, 108), x = rand(30, 50); a = [o, x, 180 - o - x]; if (a[2] < 22) continue; }
+    else { a = [rand(40, 80), rand(40, 80), 0]; a[2] = 180 - a[0] - a[1]; if (a[2] < 40 || a[2] > 80) continue; }
+    if (Math.abs(a[0] - a[1]) < 8 || Math.abs(a[1] - a[2]) < 8 || Math.abs(a[0] - a[2]) < 8) continue;
+    break;
+  }
+  a = a.sort(() => Math.random() - 0.5);
+  return { N: _nm3(), P: _triPts(a[0], a[1], a[2], rand(-25, 25), Math.random() < 0.5) };
+}
+const _triPoly = (T, P) => `<polygon points="${P.map(p => T(p).map(_f1).join(',')).join(' ')}" fill="none" stroke="${_gC.ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+
+G[54] = () => {
+  const { N, P } = _triFig5(false), C = _gCen(P), O = _gCirc(P[0], P[1], P[2]);
+  const size = (_gLen(_gSub(P[0], P[1])) + _gLen(_gSub(P[1], P[2])) + _gLen(_gSub(P[2], P[0]))) / 3;
+  const q = _gFig(P, T => _triPoly(T, P) + N.map((n, i) => _gName(T, P[i], n, C, 16)).join(''));
+  const fig = _gFig([...P, O], T => {
+    let o = _triPoly(T, P);
+    for (let i = 0; i < 3; i++) {
+      const A = P[i], B = P[(i + 1) % 3], M = _gMid(A, B);
+      let n = _gUn([-(B[1] - A[1]), B[0] - A[0]]); if (_gDt(n, _gSub(O, M)) < 0) n = _gMul(-1, n);
+      const dM = _gLen(_gSub(O, M));
+      o += _gLine(T, _gAdd(M, _gMul(-0.3 * size, n)), _gAdd(M, _gMul(dM + 0.3 * size, n)), _gC.red, 1.4);
+      o += _gTick(T, A, M, i + 1) + _gTick(T, M, B, i + 1) + _gDot(T, M, _gC.red) + _gRight(T, M, B, _gAdd(M, n));
+    }
+    return o + _gDot(T, O, _gC.ink) + N.map((n, i) => _gName(T, P[i], n, C, 16)).join('');
+  });
+  return {
+    question: `Tracer les trois médiatrices du triangle $${N.join('')}$ :\n\n${q}`,
+    correction: `La médiatrice d'un segment est la droite perpendiculaire à ce segment qui passe par son milieu.\n\nPour chaque côté du triangle, on place son milieu, puis on trace la perpendiculaire à ce côté passant par ce milieu (avec l'équerre).\n\n${fig}\n\nLes trois médiatrices se coupent en un même point.`
+  };
+};
+
+G[55] = () => {
+  const obtuse = Math.random() < 0.3, { N, P } = _triFig5(obtuse), C = _gCen(P), O = _gCirc(P[0], P[1], P[2]);
+  const H = _gSub(_gAdd(_gAdd(P[0], P[1]), P[2]), _gMul(2, O));                // point de rencontre des hauteurs
+  const q = _gFig(P, T => _triPoly(T, P) + N.map((n, i) => _gName(T, P[i], n, C, 16)).join(''));
+  const feet = [0, 1, 2].map(i => _gProj(P[i], P[(i + 1) % 3], P[(i + 2) % 3]));
+  const fig = _gFig([...P, ...feet, H], T => {
+    let o = _triPoly(T, P);
+    for (let i = 0; i < 3; i++) {
+      const V = P[i], B = P[(i + 1) % 3], D = P[(i + 2) % 3], F = feet[i];
+      const t = _gDt(_gSub(F, B), _gSub(D, B)) / _gDt(_gSub(D, B), _gSub(D, B));   // 0 = B, 1 = D
+      if (t < 0 || t > 1) o += _gLine(T, F, t < 0 ? B : D, _gC.blue, 1.2, '5,4');   // prolongement du côté jusqu'au pied
+      const far = _gLen(_gSub(V, F)) >= _gLen(_gSub(H, F)) ? V : H;
+      o += _gLine(T, F, far, _gC.red, 1.4) + _gRight(T, F, V, t < 0 ? B : (t > 1 ? D : _gMid(B, D)));
+    }
+    return o + _gDot(T, H, _gC.ink) + N.map((n, i) => _gName(T, P[i], n, C, 16)).join('');
+  });
+  return {
+    question: `Tracer les trois hauteurs du triangle $${N.join('')}$ :\n\n${q}`,
+    correction: `Une hauteur d'un triangle est la droite qui passe par un sommet et qui est perpendiculaire au côté opposé.\n\nPour chaque sommet, on trace la perpendiculaire au côté opposé passant par ce sommet (avec l'équerre).${obtuse ? `\n\nLe triangle a un angle obtus : certaines hauteurs sortent du triangle, il faut alors prolonger le côté opposé (en pointillés).` : ''}\n\n${fig}\n\nLes trois hauteurs se coupent en un même point.`
+  };
+};
+
+G[56] = () => {
+  const { N, P } = _triFig5(false), C = _gCen(P);
+  const q = _gFig(P, T => _triPoly(T, P) + N.map((n, i) => _gName(T, P[i], n, C, 16)).join(''));
+  const fig = _gFig(P, T => {
+    let o = _triPoly(T, P);
+    for (let i = 0; i < 3; i++) {
+      const V = P[i], B = P[(i + 1) % 3], D = P[(i + 2) % 3], M = _gMid(B, D);
+      o += _gLine(T, V, M, _gC.red, 1.4) + _gTick(T, B, M, i + 1) + _gTick(T, M, D, i + 1) + _gDot(T, M, _gC.red);
+    }
+    return o + _gDot(T, C, _gC.ink) + N.map((n, i) => _gName(T, P[i], n, C, 16)).join('');
+  });
+  return {
+    question: `Tracer les trois médianes du triangle $${N.join('')}$ :\n\n${q}`,
+    correction: `Une médiane d'un triangle est la droite qui passe par un sommet et par le milieu du côté opposé.\n\nPour chaque côté, on place son milieu (avec la règle graduée), puis on le relie au sommet opposé.\n\n${fig}\n\nLes trois médianes se coupent en un même point.`
+  };
+};
+
+// ── SF 61 : Calculer la puissance d'un nombre ──────────────────────────────
+G[61] = () => {
+  let base, exp;
+  if (pick(['pos', 'pos', 'pos', 'ten']) === 'pos') { base = rand(2, 9); exp = rand(2, [0, 0, 9, 6, 5, 5, 4, 4, 4, 3][base]); }
+  else { base = 10; exp = rand(2, 6); }
+  const expr = `${base}^{${exp}}`, fac = Array(exp).fill(base).join(' \\times ');
+  return {
+    question: `Calculer :\n\n$$${expr}$$`,
+    correction: `$${expr}$ est le produit de $${exp}$ facteurs égaux à $${base}$\n\n$$${expr} = ${fac} = ${_qBig(base ** exp)}$$`
+  };
+};
+
+// ── SF 62 : Connaître les carrés parfaits ──────────────────────────────────
+G[62] = () => {
+  const t = pick([1, 1, 1, 2, 3, 3]);
+  if (t === 1) {
+    const n = rand(2, 12);
+    return { question: `Calculer :\n\n$$${n}^{2}$$`, correction: `$$${n}^{2} = ${n} \\times ${n} = ${n * n}$$` };
+  }
+  if (t === 2) {
+    const n = rand(2, 12);
+    return { question: `Compléter :\n\n$$\\ldots^{2} = ${n * n}$$`, correction: `On cherche le nombre qui, multiplié par lui-même, donne $${n * n}$ :\n\n$$${n}^{2} = ${n} \\times ${n} = ${n * n}$$\n\nDonc, le nombre cherché est $${n}$` };
+  }
+  const sq = Math.random() < 0.5;
+  let N;
+  if (sq) N = rand(2, 12) ** 2;
+  else { do { N = rand(5, 150); } while (Number.isInteger(Math.sqrt(N))); }
+  if (sq) {
+    const n = Math.sqrt(N);
+    return { question: `Le nombre $${N}$ est-il un carré parfait ?`, correction: `On a : $${n}^{2} = ${n} \\times ${n} = ${N}$\n\nDonc, $${N}$ est un carré parfait.` };
+  }
+  const n = Math.floor(Math.sqrt(N));
+  return {
+    question: `Le nombre $${N}$ est-il un carré parfait ?`,
+    correction: `On encadre $${N}$ entre deux carrés parfaits consécutifs :\n\n$$${n}^{2} = ${n * n} \\quad \\text{et} \\quad ${n + 1}^{2} = ${(n + 1) ** 2}$$\n\n$$${n * n} < ${N} < ${(n + 1) ** 2}$$\n\nDonc, $${N}$ n'est pas un carré parfait.`
+  };
+};
+
+// ── SF 63 : Effectuer un calcul complexe avec des puissances ───────────────
+G[63] = () => {
+  const lvl = _l5(63, 3);
+  const rp = maxv => {                                                       // puissance b^n (valeur ≤ maxv)
+    for (;;) {
+      const b = pick([2, 2, 3, 3, 4, 5, 6, 7, 8, 9, 10]), n = b <= 3 ? pick([2, 2, 3, 3, 4]) : (b === 10 ? pick([2, 3]) : pick([2, 2, 3]));
+      if (b ** n <= maxv && b ** n >= 4) return { b, n, v: b ** n, t: `${b}^{${n}}`, e: Array(n).fill(b).join(' \\times ') };
+    }
+  };
+  const pw = p => `Pour $${p.t}$ : $${p.e} = ${p.v}$`;
+  const I1 = `On commence par calculer la puissance (priorité opératoire).`;
+  for (let essai = 0; essai < 2000; essai++) {
+    let expr, steps, intro, pows;
+    if (lvl === 1) {
+      const p = rp(100), a = rand(2, 20), f = rand(1, 6); pows = [p];
+      intro = I1;
+      if (f === 1) { expr = `${a} + ${p.t}`; steps = [`${a} + ${p.v}`, a + p.v]; }
+      else if (f === 2) { expr = `${p.t} + ${a}`; steps = [`${p.v} + ${a}`, p.v + a]; }
+      else if (f === 3) { const c = p.v + rand(2, 20); expr = `${c} - ${p.t}`; steps = [`${c} - ${p.v}`, c - p.v]; }
+      else if (f === 4) { const c = rand(1, p.v - 1); expr = `${p.t} - ${c}`; steps = [`${p.v} - ${c}`, p.v - c]; }
+      else if (f === 5) { const c = rand(2, 9); expr = `${c} \\times ${p.t}`; steps = [`${c} \\times ${p.v}`, c * p.v]; }
+      else { const c = rand(2, 9); expr = `${p.t} \\times ${c}`; steps = [`${p.v} \\times ${c}`, p.v * c]; }
+    } else if (lvl === 2) {
+      const f = rand(1, 6);
+      if (f === 1) {
+        const p = rp(80), q = rp(80), s = pick(['+', '-']); pows = [p, q];
+        if (s === '-' && p.v <= q.v) continue;
+        expr = `${p.t} ${s} ${q.t}`; steps = [`${p.v} ${s} ${q.v}`, s === '+' ? p.v + q.v : p.v - q.v];
+        intro = `On commence par calculer les puissances (priorité opératoire).`;
+      } else if (f === 2) {
+        const p = rp(40), a = rand(2, 20), b = rand(2, 6); pows = [p];
+        expr = `${a} + ${b} \\times ${p.t}`; steps = [`${a} + ${b} \\times ${p.v}`, `${a} + ${b * p.v}`, a + b * p.v];
+        intro = `On commence par la puissance, puis la multiplication (priorités opératoires).`;
+      } else if (f === 3) {
+        const p = rp(40), a = rand(2, 6), w = a * p.v, c = rand(1, w - 1); pows = [p];
+        expr = `${a} \\times ${p.t} - ${c}`; steps = [`${a} \\times ${p.v} - ${c}`, `${w} - ${c}`, w - c];
+        intro = `On commence par la puissance, puis la multiplication (priorités opératoires).`;
+      } else if (f === 4) {
+        const p = rp(150), a = rand(2, 6), b = rand(2, 6), w = a * b; pows = [p];
+        if (p.v <= w) continue;
+        expr = `${p.t} - ${a} \\times ${b}`; steps = [`${p.v} - ${a} \\times ${b}`, `${p.v} - ${w}`, p.v - w];
+        intro = `On commence par la puissance et la multiplication (priorités opératoires).`;
+      } else if (f === 5) {
+        const p = rp(100), a = rand(2, 6), b = rand(2, 6), w = a * b; pows = [p];
+        expr = `${p.t} + ${a} \\times ${b}`; steps = [`${p.v} + ${a} \\times ${b}`, `${p.v} + ${w}`, p.v + w];
+        intro = `On commence par la puissance et la multiplication (priorités opératoires).`;
+      } else {
+        const p = rp(30), a = rand(2, 9), b = rand(2, 5), w = b * p.v; pows = [p];
+        if (a <= w) continue;
+        expr = `${a} - ${b} \\times ${p.t}`; steps = [`${a} - ${b} \\times ${p.v}`, `${a} - ${w}`, a - w];
+        intro = `On commence par la puissance, puis la multiplication (priorités opératoires).`;
+      }
+    } else {
+      const f = rand(1, 6), s = pick(['+', '-']);
+      if (f === 1) {
+        const a = rand(2, 9), b = rand(1, 9), S = s === '+' ? a + b : a - b, n = pick([2, 2, 3]);
+        if (S < 2 || S ** n > 400) continue;
+        pows = [{ t: `${S}^{${n}}`, e: Array(n).fill(S).join(' \\times '), v: S ** n }];
+        expr = `(${a} ${s} ${b})^{${n}}`; steps = [`${S}^{${n}}`, S ** n]; intro = `On commence par le calcul entre parenthèses, puis on calcule la puissance.`;
+      } else if (f === 2) {
+        const a = rand(2, 9), b = rand(1, 9), S = s === '+' ? a + b : a - b, c = rand(2, 6);
+        if (S < 2 || c * S * S > 400) continue;
+        pows = [{ t: `${S}^{2}`, e: `${S} \\times ${S}`, v: S * S }];
+        expr = `${c} \\times (${a} ${s} ${b})^{2}`; steps = [`${c} \\times ${S}^{2}`, `${c} \\times ${S * S}`, c * S * S]; intro = `On commence par le calcul entre parenthèses, puis la puissance, puis la multiplication.`;
+      } else if (f === 3) {
+        const a = rand(2, 9), b = rand(1, 9), S = s === '+' ? a + b : a - b, c = rand(2, 20), s2 = pick(['+', '-']);
+        if (S < 2 || S * S > 200 || (s2 === '-' && c >= S * S)) continue;
+        pows = [{ t: `${S}^{2}`, e: `${S} \\times ${S}`, v: S * S }];
+        expr = `(${a} ${s} ${b})^{2} ${s2} ${c}`; steps = [`${S}^{2} ${s2} ${c}`, `${S * S} ${s2} ${c}`, s2 === '+' ? S * S + c : S * S - c]; intro = `On commence par le calcul entre parenthèses, puis la puissance, puis ${s2 === '+' ? "l'addition" : 'la soustraction'}.`;
+      } else if (f === 4) {
+        const a = rand(2, 9), b = rand(1, 12), c = rand(2, 6), p = { t: `${a}^{2}`, e: `${a} \\times ${a}`, v: a * a }, S = s === '+' ? p.v + b : p.v - b;
+        if (S < 2 || S * c > 400 || (s === '-' && b >= p.v)) continue;
+        pows = [p];
+        expr = `(${a}^{2} ${s} ${b}) \\times ${c}`; steps = [`(${p.v} ${s} ${b}) \\times ${c}`, `${S} \\times ${c}`, S * c]; intro = `On commence par le calcul entre parenthèses (en calculant d'abord la puissance), puis la multiplication.`;
+      } else if (f === 5) {
+        const p = rp(40), b = rand(2, 9), c = rand(1, 9), S = s === '+' ? b + c : b - c;
+        if (S < 2 || p.v * S > 400) continue;
+        pows = [p];
+        expr = `${p.t} \\times (${b} ${s} ${c})`; steps = [`${p.v} \\times (${b} ${s} ${c})`, `${p.v} \\times ${S}`, p.v * S]; intro = `On commence par la puissance et le calcul entre parenthèses, puis la multiplication.`;
+      } else {
+        const a = rand(2, 5), b = rand(2, 5), pr = a * b;
+        pows = [{ t: `${pr}^{2}`, e: `${pr} \\times ${pr}`, v: pr * pr }];
+        expr = `(${a} \\times ${b})^{2}`; steps = [`${pr}^{2}`, pr * pr]; intro = `On commence par le calcul entre parenthèses, puis on calcule la puissance.`;
+      }
+    }
+    if (steps[steps.length - 1] > 500 || steps[steps.length - 1] < 1) continue;
+    const lines = [expr, ...steps.map(String)];
+    const al = `$$\\begin{aligned}\n  A &= ${lines[0]} \\\\[3pt]\n${lines.slice(1).map(l => `  &= ${l}`).join(' \\\\[3pt]\n')}\n\\end{aligned}$$`;
+    return { question: `Calculer :\n\n$$A = ${expr}$$`, correction: `${intro}\n\n${pows.map(pw).join('  \n')}\n\n${al}` };
+  }
+  return G[63]();
+};
+
+// ── SF 71 : Construire un parallélogramme (côtés opposés parallèles) ───────
+G[71] = () => {
+  const N = _nm4(), a = rand(4, 8), b = rand(3, 6), t = pick([50, 55, 60, 65, 70, 75, 80, 100, 105, 110, 120]);
+  const A = [0, 0], B = [a, 0], D = _gPol(A, b, t), Cc = _gAdd(B, _gSub(D, A)), M = _gCen([A, B, Cc, D]);
+  const u = _gUn(_gSub(Cc, D)), v = _gUn(_gSub(Cc, B)), e = 0.22 * Math.max(a, b);
+  const fig = _gFig([A, B, Cc, D, _gAdd(D, _gMul(-e, u)), _gAdd(Cc, _gMul(e, u)), _gAdd(B, _gMul(-e, v)), _gAdd(Cc, _gMul(e, v))], T => {
+    let o = _gLine(T, _gAdd(D, _gMul(-e, u)), _gAdd(Cc, _gMul(e, u)), _gC.blue, 1.2, '5,4') + _gLine(T, _gAdd(B, _gMul(-e, v)), _gAdd(Cc, _gMul(e, v)), _gC.blue, 1.2, '5,4');
+    o += `<polygon points="${[A, B, Cc, D].map(p => T(p).map(_f1).join(',')).join(' ')}" fill="none" stroke="${_gC.ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    o += _gChev(T, A, B, 1) + _gChev(T, D, Cc, 1) + _gChev(T, A, D, 2) + _gChev(T, B, Cc, 2);
+    o += _gArc(T, A, B, D, 24, `${t}°`) + _gLenL(T, A, B, `${a} cm`, D) + _gLenL(T, A, D, `${b} cm`, B);
+    return o + [A, B, Cc, D].map((p, i) => _gName(T, p, N[i], M, 16)).join('');
+  });
+  return {
+    question: `Construire le parallélogramme $${N.join('')}$ tel que $${N[0]}${N[1]} = ${a}$ cm, $${N[0]}${N[3]} = ${b}$ cm et $${_an5(N[1], N[0], N[3])} = ${t}${_D}$`,
+    correction: `1. On trace le segment $[${N[0]}${N[1]}]$ de longueur $${a}$ cm.\n2. On place le rapporteur en $${N[0]}$, on marque l'angle de $${t}${_D}$ et on place le point $${N[3]}$ tel que $${N[0]}${N[3]} = ${b}$ cm.\n3. Les côtés opposés d'un parallélogramme sont parallèles : on trace la parallèle à $(${N[0]}${N[1]})$ passant par $${N[3]}$.\n4. On trace la parallèle à $(${N[0]}${N[3]})$ passant par $${N[1]}$.\n5. Ces deux parallèles se coupent en $${N[2]}$, quatrième sommet du parallélogramme.\n\n${fig}`
+  };
+};
+
+// ── SF 72 : Construire un parallélogramme (côtés opposés de même longueur) ─
+G[72] = () => {
+  const N = _nm4(), a = rand(4, 8), b = rand(3, 6);
+  let d; do { d = rand(Math.abs(a - b) + 2, a + b - 2); } while (!(d >= 3) || d === a || d === b);
+  const A = [0, 0], B = [a, 0], x = (a * a + b * b - d * d) / (2 * a), y = Math.sqrt(Math.max(b * b - x * x, 0.01)), D = [x, y], Cc = _gAdd(B, _gSub(D, A)), M = _gCen([A, B, Cc, D]);
+  const aD = Math.atan2(Cc[1] - D[1], Cc[0] - D[0]) * 180 / Math.PI, aB = Math.atan2(Cc[1] - B[1], Cc[0] - B[0]) * 180 / Math.PI;
+  const fig = _gFig([A, B, Cc, D, _gAdd(Cc, [0.6, 0.6])], T => {
+    let o = _gArcAround(T, D, a, aD, 14) + _gArcAround(T, B, b, aB, 14);
+    o += _gLine(T, B, D, _gC.blue, 1.2, '5,4');
+    o += `<polygon points="${[A, B, Cc, D].map(p => T(p).map(_f1).join(',')).join(' ')}" fill="none" stroke="${_gC.ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    o += _gTick(T, A, B, 1) + _gTick(T, D, Cc, 1) + _gTick(T, A, D, 2) + _gTick(T, B, Cc, 2);
+    o += _gLenL(T, A, B, `${a} cm`, D) + _gLenL(T, A, D, `${b} cm`, B) + _gLenL(T, B, D, `${d} cm`, A);
+    return o + [A, B, Cc, D].map((p, i) => _gName(T, p, N[i], M, 16)).join('');
+  });
+  return {
+    question: `Construire le parallélogramme $${N.join('')}$ tel que $${N[0]}${N[1]} = ${a}$ cm, $${N[0]}${N[3]} = ${b}$ cm et $${N[1]}${N[3]} = ${d}$ cm`,
+    correction: `1. On construit d'abord le triangle $${N[0]}${N[1]}${N[3]}$ : on trace $[${N[0]}${N[1]}]$ de longueur $${a}$ cm, puis on trace un arc de cercle de centre $${N[0]}$ et de rayon $${b}$ cm, et un arc de cercle de centre $${N[1]}$ et de rayon $${d}$ cm. Ils se coupent en $${N[3]}$.\n2. Les côtés opposés d'un parallélogramme ont la même longueur : $${N[3]}${N[2]} = ${N[0]}${N[1]} = ${a}$ cm et $${N[1]}${N[2]} = ${N[0]}${N[3]} = ${b}$ cm.\n3. On trace un arc de cercle de centre $${N[3]}$ et de rayon $${a}$ cm, et un arc de cercle de centre $${N[1]}$ et de rayon $${b}$ cm. Ils se coupent en $${N[2]}$.\n4. On trace les segments $[${N[1]}${N[2]}]$ et $[${N[3]}${N[2]}]$.\n\n${fig}`
+  };
+};
+
+// ── SF 73 : Construire un parallélogramme (diagonales) ─────────────────────
+G[73] = () => {
+  const N = _nm4(), AC = pick([6, 8, 10]), BD = pick([4, 6, 8].filter(v => v !== AC)), t = pick([40, 45, 50, 55, 60, 65, 70, 75, 80, 100, 110, 120, 130]);
+  const O = [0, 0], A = [-AC / 2, 0], Cc = [AC / 2, 0], B = _gPol(O, BD / 2, 180 - t), D = _gPol(O, BD / 2, -t), M = O;
+  const fig = _gFig([A, B, Cc, D], T => {
+    let o = _gLine(T, A, Cc, _gC.blue, 1.2, '5,4') + _gLine(T, B, D, _gC.blue, 1.2, '5,4');
+    o += `<polygon points="${[A, B, Cc, D].map(p => T(p).map(_f1).join(',')).join(' ')}" fill="none" stroke="${_gC.ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    o += _gTick(T, A, O, 1) + _gTick(T, O, Cc, 1) + _gTick(T, B, O, 2) + _gTick(T, O, D, 2) + _gArc(T, O, A, B, 22, `${t}°`);
+    o += _gDot(T, O, _gC.ink) + _gLenL(T, A, Cc, `${AC} cm`, B, null, 0.78) + _gLenL(T, B, D, `${BD} cm`, Cc, null, 0.78);
+    return o + [A, B, Cc, D].map((p, i) => _gName(T, p, N[i], M, 16)).join('') + `<text x="${_f1(T(O)[0] + 8)}" y="${_f1(T(O)[1] + 14)}" font-family="Lora,serif" font-size="14" font-style="italic" font-weight="600" fill="${_gC.ink}">O</text>`;
+  });
+  return {
+    question: `Construire le parallélogramme $${N.join('')}$ de centre $O$ tel que $${N[0]}${N[2]} = ${AC}$ cm, $${N[1]}${N[3]} = ${BD}$ cm et $${_an5(N[0], 'O', N[1])} = ${t}${_D}$`,
+    correction: `1. On trace le segment $[${N[0]}${N[2]}]$ de longueur $${AC}$ cm.\n2. Les diagonales d'un parallélogramme se coupent en leur milieu : on place le point $O$, milieu de $[${N[0]}${N[2]}]$ (à $${AC / 2}$ cm de $${N[0]}$).\n3. On place le rapporteur en $O$ et on trace la droite passant par $O$ qui fait un angle de $${t}${_D}$ avec $[O${N[0]})$.\n4. $O$ est aussi le milieu de $[${N[1]}${N[3]}]$ : on place $${N[1]}$ et $${N[3]}$ sur cette droite, de part et d'autre de $O$, à $${BD / 2}$ cm de $O$.\n5. On trace les segments $[${N[0]}${N[1]}]$, $[${N[1]}${N[2]}]$, $[${N[2]}${N[3]}]$ et $[${N[3]}${N[0]}]$.\n\n${fig}`
+  };
+};
+
+// ── Outils « fractions » du chapitre 8 ─────────────────────────────────────
+const _fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const _cv = (n, d, k) => `${_fr(n, d)} = ${_fr(`${n} \\times ${k}`, `${d} \\times ${k}`)} = ${_fr(n * k, d * k)}`;   // 3/4 = (3×3)/(4×3) = 9/12
+const _lcm5 = (a, b) => a / _qGcd(a, b) * b;
+function _den5(kind) {                                                        // deux dénominateurs : 1 multiples l'un de l'autre, 2 non premiers entre eux, 3 premiers entre eux
+  for (;;) {
+    let d1, d2;
+    if (kind === 1) { d1 = rand(2, 8); d2 = d1 * rand(2, 4); }
+    else if (kind === 2) { d1 = rand(4, 15); d2 = rand(4, 15); if (_qGcd(d1, d2) === 1 || d1 % d2 === 0 || d2 % d1 === 0) continue; }
+    else { d1 = rand(2, 12); d2 = rand(2, 12); if (_qGcd(d1, d2) !== 1 || d1 === d2) continue; }
+    if (_lcm5(d1, d2) > 60) continue;
+    return Math.random() < 0.5 ? [d1, d2] : [d2, d1];
+  }
+}
+const _comm5 = (d1, d2, kind) => {                                            // phrase qui justifie le dénominateur commun
+  const L = _lcm5(d1, d2);
+  if (kind === 1) { const s = Math.min(d1, d2), l = Math.max(d1, d2); return `Comme $${l} = ${s} \\times ${l / s}$, on choisit $${l}$ comme dénominateur commun.`; }
+  if (kind === 2) return `On cherche un multiple commun à $${d1}$ et à $${d2}$ : $${L} = ${d1} \\times ${L / d1}$ et $${L} = ${d2} \\times ${L / d2}$, on choisit $${L}$ comme dénominateur commun.`;
+  return `$${d1}$ et $${d2}$ n'ont pas de diviseur commun autre que $1$ : on choisit $${d1} \\times ${d2} = ${L}$ comme dénominateur commun.`;
+};
+
+// ── SF 81 : Trouver des fractions égales ───────────────────────────────────
+const _gr5 = x => `\\textcolor{#1f7a4f}{${x}}`;                                // valeur trouvée, en vert
+G[81] = () => {
+  let a, b; do { b = rand(2, 9); a = rand(1, b - 1); } while (_qGcd(a, b) !== 1);
+  const k = rand(2, 9), c = a * k, d = b * k;
+  const u = pick(['a', 'b', 'c', 'd']);
+  const sh = { a, b, c, d }; sh[u] = '\\ldots';
+  const q = `${_fr(sh.a, sh.b)} = ${_fr(sh.c, sh.d)}`;
+  const v = { a, b, c, d }; v[u] = _gr5(v[u]);                                // la case trouvée est colorée
+  const num1 = u === 'a' ? v.a : a, den1 = u === 'b' ? v.b : b;
+  const corr = `$$${_fr(num1, den1)} = ${_fr(`${u === 'a' ? v.a : a} \\times ${k}`, `${u === 'b' ? v.b : b} \\times ${k}`)} = ${_fr(v.c, v.d)}$$`;
+  return { question: `Compléter :\n\n$$${q}$$`, correction: corr };
+};
+
+// ── SF 82 : Simplifier une fraction ────────────────────────────────────────
+G[82] = () => {
+  for (let i = 0; i < 5000; i++) {
+    const g = rand(2, 12), n0 = rand(1, 9), d0 = rand(2, 9);
+    if (_qGcd(n0, d0) !== 1 || n0 === d0 || (n0 > d0 && Math.random() < 0.8)) continue;
+    const N = n0 * g, D = d0 * g;
+    if (N > 110 || D > 110) continue;
+    return {
+      question: `Simplifier la fraction pour la rendre irréductible :\n\n$$${_fr(N, D)}$$`,
+      correction: `$$${_fr(N, D)} = ${_fr(`${n0} \\times ${g}`, `${d0} \\times ${g}`)} = ${_fr(n0, d0)}$$`
+    };
+  }
+  return G[82]();
+};
+
+// ── SF 83 : Mettre des fractions au même dénominateur ──────────────────────
+function _pair5(kind) {                                                       // deux fractions propres, avec leurs dénominateurs
+  const [d1, d2] = _den5(kind);
+  let n1, n2; do { n1 = rand(1, d1 - 1); n2 = rand(1, d2 - 1); } while (n1 * d2 === n2 * d1 || _qGcd(n1, d1) !== 1 || _qGcd(n2, d2) !== 1);
+  return { n1, d1, n2, d2, L: _lcm5(d1, d2) };
+}
+const _convBlock5 = p => {                                                   // lignes « fraction = (n×k)/(d×k) = n'/L » (seulement si le dénominateur change)
+  const rows = [];
+  if (p.d1 !== p.L) rows.push(`${_fr(p.n1, p.d1)} &= ${_fr(`${p.n1} \\times ${p.L / p.d1}`, `${p.d1} \\times ${p.L / p.d1}`)} = ${_fr(p.n1 * p.L / p.d1, p.L)}`);
+  if (p.d2 !== p.L) rows.push(`${_fr(p.n2, p.d2)} &= ${_fr(`${p.n2} \\times ${p.L / p.d2}`, `${p.d2} \\times ${p.L / p.d2}`)} = ${_fr(p.n2 * p.L / p.d2, p.L)}`);
+  return `$$\\begin{aligned}\n  ${rows.join(' \\\\[8pt]\n  ')}\n\\end{aligned}$$`;
+};
+G[83] = () => {
+  const lvl = _l5(83, 3), p = _pair5(lvl), N1 = p.n1 * p.L / p.d1, N2 = p.n2 * p.L / p.d2;
+  return {
+    question: `Mettre les deux fractions au même dénominateur :\n\n$$${_fr(p.n1, p.d1)} \\quad\\text{et}\\quad ${_fr(p.n2, p.d2)}$$`,
+    correction: `${_comm5(p.d1, p.d2, lvl)}\n\n${_convBlock5(p)}\n\nDonc, les deux fractions s'écrivent $${_fr(N1, p.L)}$ et $${_fr(N2, p.L)}$`
+  };
+};
+
+// ── SF 84 : Comparer deux fractions de dénominateurs différents ────────────
+G[84] = () => {
+  const kind = _l5(84, 3), p = _pair5(kind), N1 = p.n1 * p.L / p.d1, N2 = p.n2 * p.L / p.d2, s = N1 < N2 ? '<' : '>';
+  return {
+    question: `Comparer :\n\n$$${_fr(p.n1, p.d1)} \\quad\\text{et}\\quad ${_fr(p.n2, p.d2)}$$`,
+    correction: `On met les deux fractions au même dénominateur :\n\n${_convBlock5(p)}\n\nComme $${N1} ${s} ${N2}$, on a $${_fr(N1, p.L)} ${s} ${_fr(N2, p.L)}$\n\nDonc, $${_fr(p.n1, p.d1)} ${s} ${_fr(p.n2, p.d2)}$`
+  };
+};
+
+// ── SF 85 : Additionner / soustraire des fractions de dénominateurs différents ──
+G[85] = () => {
+  for (let i = 0; i < 3000; i++) {
+    const kind = _l5(85, 3), p = _pair5(kind), op = pick(['+', '-']);
+    let { n1, d1, n2, d2 } = p; const L = p.L;
+    const a = n1 * L / d1, b = n2 * L / d2;
+    if (op === '-' && a <= b) { [n1, d1, n2, d2] = [n2, d2, n1, d1]; }
+    const A = n1 * L / d1, B = n2 * L / d2, R = op === '+' ? A + B : A - B;
+    if (R <= 0) continue;
+    if (_qGcd(R, L) === L) continue;
+    const g = _qGcd(R, L), part = (n, d, k) => k === 1 ? _fr(n, d) : _fr(`${n} \\times ${k}`, `${d} \\times ${k}`);
+    const steps = [
+      `${_fr(n1, d1)} ${op} ${_fr(n2, d2)}`,
+      `${part(n1, d1, L / d1)} ${op} ${part(n2, d2, L / d2)}`,
+      _fr(`${A} ${op} ${B}`, L),
+      _fr(R, L)
+    ];
+    if (g > 1) steps.push(_fr(`${R / g} \\times ${g}`, `${L / g} \\times ${g}`), _fr(R / g, L / g));
+    const L2 = steps.filter((l, j) => j === 0 || l !== steps[j - 1]);
+    return {
+      question: `Calculer :\n\n$$A = ${steps[0]}$$`,
+      correction: `${_comm5(d1, d2, kind)}\n\n$$A = ${L2.join(' = ')}$$`
+    };
+  }
+  return G[85]();
+};
+
 const CHAPTERS = [
   {num:1,title:"Arithmétique",skills:[[11,"Effectuer une division euclidienne"],[12,"Identifier si un nombre est multiple/diviseur d’un autre"],[13,"Déterminer la liste des diviseurs d’un nombre"],[14,"Déterminer la divisibilité d’un nombre avec les critères de divisibilité"]]},
   {num:2,title:"Symétries",skills:[[21,"Construire le symétrique d’une figure par symétrie axiale"],[22,"Construire le symétrique d’une figure par symétrie centrale"],[23,"Identifier des axes de symétrie"],[24,"Identifier un centre de symétrie"]]},
   {num:3,title:"Règles de calcul",skills:[[31,"Effectuer un calcul sans parenthèses et sans priorité"],[32,"Effectuer un calcul sans parenthèses et avec priorité"],[33,"Effectuer un calcul avec parenthèses"],[34,"Effectuer un calcul avec parenthèses doubles"],[35,"Identifier le type d’expression d’un calcul"]]},
   {num:4,title:"Nombres relatifs",skills:[[41,"Déterminer l’opposé d’un nombre"],[42,"Placer un nombre relatif sur une droite graduée"],[43,"Comparer des nombres relatifs"],[44,"Additionner deux nombres relatifs"],[45,"Soustraire deux nombres relatifs"],[46,"Effectuer un calcul complexe de nombres relatifs"]]},
+  {num:5,title:"Angles et triangles",locked:true,skills:[[51,"Calculer la mesure d’un angle manquant"],[52,"Construire un triangle avec deux longueurs et un angle"],[53,"Construire un triangle avec une longueur et deux angles"],[54,"Tracer les médiatrices d’un triangle"],[55,"Tracer les hauteurs d’un triangle"],[56,"Tracer les médianes d’un triangle"]]},
+  {num:6,title:"Puissances",locked:true,skills:[[61,"Calculer la puissance d’un nombre"],[62,"Connaître les carrés parfaits"],[63,"Effectuer un calcul complexe avec des puissances"]]},
+  {num:7,title:"Parallélogrammes",locked:true,skills:[[71,"Construire un parallélogramme (côtés opposés parallèles)"],[72,"Construire un parallélogramme (côtés opposés de même longueur)"],[73,"Construire un parallélogramme (diagonales)"]]},
+  {num:8,title:"Nombres rationnels",locked:true,skills:[[81,"Trouver des fractions égales"],[82,"Simplifier une fraction"],[83,"Mettre des fractions au même dénominateur"],[84,"Comparer deux fractions de dénominateurs différents"],[85,"Additionner/soustraire des fractions de dénominateurs différents"]]},
 ];
+// ── Chapitres verrouillés (locked:true) ────────────────────────────────────
+//  • Élèves : ces chapitres sont retirés de CHAPTERS, donc le reste du site les ignore.
+//    Seuls leurs titres apparaissent, grisés, dans le menu de gauche.
+//  • Prof : ouvre « …/#prof » une fois sur l'appareil → tout est visible (« …/#prof-off » pour désactiver).
+const PROF = (() => {
+  try {
+    const h = location.hash;
+    if (h === '#prof' || h === '#prof-off') {
+      if (h === '#prof') localStorage.setItem('sf5_prof', '1'); else localStorage.removeItem('sf5_prof');
+      history.replaceState(null, '', location.pathname + location.search + '#aujourdhui');
+    }
+    return localStorage.getItem('sf5_prof') === '1';
+  } catch (e) { return false; }
+})();
+window.addEventListener('hashchange', () => { if (location.hash === '#prof' || location.hash === '#prof-off') location.reload(); });
+const UPCOMING = CHAPTERS.filter(c => c.locked);
+if (!PROF) CHAPTERS.splice(0, CHAPTERS.length, ...CHAPTERS.filter(c => !c.locked));
 const ALL_SKILLS = CHAPTERS.flatMap(ch=>ch.skills.map(([code,name])=>({code,name})));
 
 // ── BUILD SIDEBAR ─────────────────────────────────────────────────────────────
@@ -1927,7 +2532,24 @@ const KW={
   43:'comparer comparaison nombre nombres relatif relatifs',
   44:'additionner addition nombre nombres relatif relatifs',
   45:'soustraire soustraction nombre nombres relatif relatifs',
-  46:'calcul calculer complexe nombre nombres relatif relatifs'
+  46:'calcul calculer complexe nombre nombres relatif relatifs',
+  51:'angle angles manquant triangle somme 180 isocèle équilatéral mesure',
+  52:'construire construction triangle longueurs côtés angle rapporteur règle',
+  53:'construire construction triangle longueur deux angles rapporteur règle',
+  54:'médiatrice médiatrices triangle tracer construire perpendiculaire milieu équerre',
+  55:'hauteur hauteurs triangle tracer construire perpendiculaire équerre',
+  56:'médiane médianes triangle tracer construire milieu',
+  61:'puissance puissances calculer exposant carré cube',
+  62:'carré carrés parfait parfaits puissance',
+  63:'puissance puissances calcul calculer complexe priorités opératoires',
+  71:'parallélogramme construire construction côtés opposés parallèles parallèle',
+  72:'parallélogramme construire construction côtés opposés longueur compas',
+  73:'parallélogramme construire construction diagonales milieu centre',
+  81:'fraction fractions égales égalité compléter équivalentes',
+  82:'fraction fractions simplifier simplification irréductible',
+  83:'fraction fractions dénominateur commun même dénominateur',
+  84:'fraction fractions comparer comparaison dénominateurs différents',
+  85:'fraction fractions additionner addition soustraire soustraction dénominateurs différents'
 };
 const toks=t=>norm(t).split(/[^a-z0-9]+/).filter(Boolean);
 const stem=w=>w.length>3?w.replace(/[sx]$/,''):w;
@@ -2326,6 +2948,21 @@ function fichePage(){
   paint();
 })();
 
+// ── Chapitres à venir : titres grisés (élèves) / repère « masqué » (mode prof) ──
+(function(){
+  const nav = $('nav');
+  if (!PROF && UPCOMING.length) {
+    nav.insertAdjacentHTML('beforeend', UPCOMING.map(c => `<div class="chup" title="Bientôt disponible"><div class="ch-t"><b>${c.num}</b><span>${c.title}</span></div></div>`).join(''));
+    const q = $('q-search'), sync = () => nav.querySelectorAll('.chup').forEach(e => e.style.display = q.value.trim() ? 'none' : '');
+    q.addEventListener('input', sync);
+    q.addEventListener('keydown', () => setTimeout(sync, 0));
+    $('q-clear').addEventListener('click', () => setTimeout(sync, 0));
+  }
+  if (PROF) UPCOMING.forEach(c => {
+    const s = document.querySelector(`.ch[data-n="${c.num}"] .ch-t span`);
+    if (s) s.insertAdjacentHTML('beforeend', ' <small class="lk">masqué</small>');
+  });
+})();
 function route(){
   const h=location.hash.slice(1);let html;
   cur=null;closeModal();
@@ -2354,6 +2991,31 @@ function route(){
 window.addEventListener('hashchange',route);
 (function(){const d=new Date();$('date').textContent=d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})})();
 refreshSide();route();
+</script>
+<script>
+/* Menu de niveaux : ajouté dans le cadre « Question » des savoir-faire qui proposent plusieurs niveaux */
+(function(){
+  const LVL={51:2,63:3,83:3,84:3,85:3};                                               // code du savoir-faire : nombre de niveaux
+  const get=c=>{if(window._sfLevel&&window._sfLevel[c]!=null)return String(window._sfLevel[c]);try{return localStorage.getItem('sf5_level_'+c)||'0'}catch(e){return'0'}};
+  function inject(){
+    const code=location.hash.slice(1),n=LVL[code],qt=document.getElementById('question-text');
+    if(!n||!qt)return;
+    const lab=qt.parentNode.querySelector('.lab');
+    if(!lab||lab.querySelector('select.lvl'))return;
+    lab.classList.add('has-lvl');
+    const s=document.createElement('select');s.className='lvl';s.setAttribute('aria-label','Niveau');
+    s.innerHTML='<option value="0">Tous niveaux</option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}">Niveau ${i+1}</option>`).join('');
+    s.value=get(code);
+    s.addEventListener('change',()=>{
+      (window._sfLevel=window._sfLevel||{})[code]=+s.value;
+      try{localStorage.setItem('sf5_level_'+code,s.value)}catch(e){}
+      const nx=document.getElementById('next');if(nx)nx.click();      // nouvelle question au niveau choisi
+    });
+    const w=document.createElement('span');w.className='lvlw';w.appendChild(s);lab.appendChild(w);
+  }
+  new MutationObserver(inject).observe(document.body,{childList:true,subtree:true});
+  inject();
+})();
 </script>
 </body>
 </html>
