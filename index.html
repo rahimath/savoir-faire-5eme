@@ -1907,7 +1907,9 @@ const _s5 = n => n < 0 ? `(${n})` : `${n}`;
 const _l5 = (code, n) => {                                                   // niveau choisi dans le menu (0 = « Tous niveaux » : tirage au hasard)
   let l = 0;
   try { if (typeof window !== 'undefined' && window._sfLevel && window._sfLevel[code] != null) l = +window._sfLevel[code]; else l = +localStorage.getItem('sf5_level_' + code) || 0; } catch (e) {}
-  return l >= 1 && l <= n ? l : rand(1, n);
+  const r = l >= 1 && l <= n ? l : rand(1, n);
+  if (typeof window !== 'undefined') (window._lvUsed = window._lvUsed || {})[code] = r;   // niveau de la question affichée (pour l'info-bulle de l'historique)
+  return r;
 };
 const _an5 = (p, v, q) => `\\widehat{${p}${v}${q}}`;                         // angle  p v q  (sommet v)
 
@@ -2457,6 +2459,52 @@ G[85] = () => {
   return G[85]();
 };
 
+// ── SF 45 et 46 : deuxième niveau (sans parenthèses inutiles) ──────────────
+// Le niveau 1 est le générateur d'origine, inchangé.
+const _G45n1 = G[45], _G46n1 = G[46];
+const _plain5 = t => `${t / 10}`;                                         // nombre (en dixièmes) écrit sans parenthèses
+const _tPar5 = t => t < 0 ? `(${t / 10})` : `${t / 10}`;                  // parenthèses seulement si le nombre est négatif
+G[45] = () => {
+  if (_l5(45, 2) === 1) return _G45n1();
+  // niveau 2 : x - y écrit sans parenthèses (y > 0), en évitant a - b avec a > b > 0
+  let x, y;
+  do {
+    x = (Math.random() < 0.5 ? -1 : 1) * rand(1, 19);
+    y = rand(1, 19);
+  } while (x === y || (x > 0 && x > y));
+  const c = -y, expr = `${x} - ${y}`;
+  return {
+    question: `Calculer :\n\n$$${expr}$$`,
+    correction: `Soustraire un nombre revient à ajouter son opposé.  \n${_rWhy(x, c)}\n\n$$${_rDedupe([expr, `${x} + ${_rSecond(c, true)}`, ..._rSteps(x, c)]).join(' = ')}$$`
+  };
+};
+G[46] = () => {
+  if (_l5(46, 2) === 1) return _G46n1();
+  for (let t = 0; t < 1000; t++) {
+    const n = pick([3, 3, 4]);
+    const ops = Array.from({ length: n - 1 }, () => pick(['+', '-']));
+    if (!ops.includes('-')) continue;
+    const x = Array.from({ length: n }, () => (Math.random() < 0.5 ? -1 : 1) * _rMag(19, 0));
+    if (!x.some(v => v < 0)) continue;                                   // au moins un nombre négatif
+    const u = x.map((v, i) => i === 0 || ops[i - 1] === '+' ? v : -v);
+    const sums = []; let run = u[0];
+    for (let i = 1; i < n; i++) { run += u[i]; sums.push(run); }
+    if (sums.some(v => Math.abs(v) > 300)) continue;
+    const expr = x.map((v, i) => i === 0 ? _plain5(v) : ` ${ops[i - 1]} ${_tPar5(v)}`).join('');
+    const trans = u.map((v, i) => i === 0 ? _plain5(v) : ` + ${_tPar5(v)}`).join('');
+    const lines = [expr, trans];
+    for (let k = 1; k < n; k++) {
+      const v = sums[k - 1];
+      lines.push(k < n - 1 ? `${_plain5(v)}${u.slice(k + 1).map(w => ` + ${_tPar5(w)}`).join('')}` : _plain5(v));
+    }
+    return {
+      question: `Calculer :\n\n$$A = ${expr}$$`,
+      correction: `On transforme les soustractions en additions (on ajoute l'opposé), puis on calcule de gauche à droite :\n\n${_rAligned(lines)}`
+    };
+  }
+  return G[46]();
+};
+
 const CHAPTERS = [
   {num:1,title:"Arithmétique",skills:[[11,"Effectuer une division euclidienne"],[12,"Identifier si un nombre est multiple/diviseur d’un autre"],[13,"Déterminer la liste des diviseurs d’un nombre"],[14,"Déterminer la divisibilité d’un nombre avec les critères de divisibilité"]]},
   {num:2,title:"Symétries",skills:[[21,"Construire le symétrique d’une figure par symétrie axiale"],[22,"Construire le symétrique d’une figure par symétrie centrale"],[23,"Identifier des axes de symétrie"],[24,"Identifier un centre de symétrie"]]},
@@ -2995,7 +3043,7 @@ refreshSide();route();
 <script>
 /* Menu de niveaux : ajouté dans le cadre « Question » des savoir-faire qui proposent plusieurs niveaux */
 (function(){
-  const LVL={51:2,63:3,83:3,84:3,85:3};                                               // code du savoir-faire : nombre de niveaux
+  const LVL={45:2,46:2,51:2,63:3,83:3,84:3,85:3};                                               // code du savoir-faire : nombre de niveaux
   const get=c=>{if(window._sfLevel&&window._sfLevel[c]!=null)return String(window._sfLevel[c]);try{return localStorage.getItem('sf5_level_'+c)||'0'}catch(e){return'0'}};
   function inject(){
     const code=location.hash.slice(1),n=LVL[code],qt=document.getElementById('question-text');
@@ -3013,6 +3061,69 @@ refreshSide();route();
     });
     const w=document.createElement('span');w.className='lvlw';w.appendChild(s);lab.appendChild(w);
   }
+  new MutationObserver(inject).observe(document.body,{childList:true,subtree:true});
+  inject();
+})();
+</script>
+<script>
+/* Historique des réponses : l'info-bulle d'une pastille indique aussi le niveau de la question (savoir-faire à plusieurs niveaux) */
+(function(){
+  const LVL={45:2,46:2,51:2,63:3,83:3,84:3,85:3};
+  document.addEventListener('click',e=>{
+    const o=e.target.closest&&e.target.closest('button.opt');
+    if(o&&typeof cur!=='undefined'&&cur&&LVL[cur.code]&&P.p[cur.code]&&P.p[cur.code].h){
+      const en=P.p[cur.code],n=en.h.length,lv=Array.isArray(en.lv)?en.lv.slice():[];
+      while(lv.length<n-1)lv.unshift(null);
+      lv.push((window._lvUsed&&window._lvUsed[cur.code])||null);
+      en.lv=lv.slice(-n);save();
+    }
+    if(o)setTimeout(paint,0);
+    const d=e.target.closest&&e.target.closest('.hist i.dot[data-t]');
+    if(d&&typeof showToast==='function')showToast(d.dataset.t);
+  });
+  function paint(){
+    if(typeof cur==='undefined'||!cur)return;
+    const en=P.p[cur.code],dots=document.querySelectorAll('#hist .hist i.dot');
+    if(!en||!en.h||!dots.length)return;
+    const ok=LVL[cur.code]&&Array.isArray(en.lv)&&en.lv.length===en.h.length;
+    const h=en.h.slice(-dots.length),lv=ok?en.lv.slice(-dots.length):[];
+    dots.forEach((el,i)=>{
+      const t=LBL[h[i]]+(lv[i]?' · niveau '+lv[i]:'');
+      if(el.dataset.t!==t){el.dataset.t=t;el.title=t;el.style.cursor='help'}
+    });
+  }
+  new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script>
+/* Fiche d'exercices : choix du niveau (« Tous niveaux » ou un niveau précis) pour les savoir-faire qui en proposent */
+(function(){
+  const LVL={45:2,46:2,51:2,63:3,83:3,84:3,85:3};
+  const lvOf=c=>(FS.lv&&FS.lv[c])||0;
+  Object.keys(LVL).forEach(c=>{
+    const g=G[c];if(!g)return;
+    G[c]=function(){
+      if(location.hash!=='#fiche')return g.apply(this,arguments);          // sur la fiche : le niveau vient de la fiche, pas du menu des élèves
+      const sl=window._sfLevel=window._sfLevel||{},had=Object.prototype.hasOwnProperty.call(sl,c),old=sl[c];
+      sl[c]=lvOf(c);
+      try{return g.apply(this,arguments)}finally{if(had)sl[c]=old;else delete sl[c]}
+    };
+  });
+  function inject(){
+    document.querySelectorAll('#fx .fx-row').forEach(row=>{
+      const cb=row.querySelector('[data-fsk]');if(!cb)return;
+      const c=cb.dataset.fsk,n=LVL[c],box=row.querySelector('.fx-n');
+      if(!n||!box||box.querySelector('.fx-lv'))return;
+      const w=document.createElement('span');w.className='lvlw';
+      w.innerHTML=`<select class="lvl fx-lv" data-flv="${c}" aria-label="Niveau">`+'<option value="0">Tous niveaux</option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}">Niveau ${i+1}</option>`).join('')+'</select>';
+      w.firstChild.value=String(lvOf(c));
+      box.appendChild(w);
+    });
+  }
+  document.addEventListener('change',e=>{
+    const t=e.target;if(!t.dataset||!t.dataset.flv)return;
+    FS.lv=FS.lv||{};FS.lv[t.dataset.flv]=+t.value;fSelChanged();
+  });
   new MutationObserver(inject).observe(document.body,{childList:true,subtree:true});
   inject();
 })();
