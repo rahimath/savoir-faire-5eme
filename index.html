@@ -2505,6 +2505,18 @@ G[46] = () => {
   return G[46]();
 };
 
+// ── SF 44 : deuxième niveau (additions sans parenthèses) ───────────────────
+const _G44n1 = G[44];
+G[44] = () => {
+  if (_l5(44, 2) === 1) return _G44n1();
+  // niveau 2 : x + y écrit sans parenthèses, donc x < 0 et y > 0
+  const x = -rand(1, 19), y = rand(1, 19), expr = `${x} + ${y}`;
+  return {
+    question: `Calculer :\n\n$$${expr}$$`,
+    correction: `${_rWhy(x, y)}\n\n$$${_rDedupe([expr, ..._rSteps(x, y)]).join(' = ')}$$`
+  };
+};
+
 const CHAPTERS = [
   {num:1,title:"Arithmétique",skills:[[11,"Effectuer une division euclidienne"],[12,"Identifier si un nombre est multiple/diviseur d’un autre"],[13,"Déterminer la liste des diviseurs d’un nombre"],[14,"Déterminer la divisibilité d’un nombre avec les critères de divisibilité"]]},
   {num:2,title:"Symétries",skills:[[21,"Construire le symétrique d’une figure par symétrie axiale"],[22,"Construire le symétrique d’une figure par symétrie centrale"],[23,"Identifier des axes de symétrie"],[24,"Identifier un centre de symétrie"]]},
@@ -3043,7 +3055,7 @@ refreshSide();route();
 <script>
 /* Menu de niveaux : ajouté dans le cadre « Question » des savoir-faire qui proposent plusieurs niveaux */
 (function(){
-  const LVL={45:2,46:2,51:2,63:3,83:3,84:3,85:3};                                               // code du savoir-faire : nombre de niveaux
+  const LVL={44:2,45:2,46:2,51:2,63:3,83:3,84:3,85:3};                                               // code du savoir-faire : nombre de niveaux
   const get=c=>{if(window._sfLevel&&window._sfLevel[c]!=null)return String(window._sfLevel[c]);try{return localStorage.getItem('sf5_level_'+c)||'0'}catch(e){return'0'}};
   function inject(){
     const code=location.hash.slice(1),n=LVL[code],qt=document.getElementById('question-text');
@@ -3068,7 +3080,7 @@ refreshSide();route();
 <script>
 /* Historique des réponses : l'info-bulle d'une pastille indique aussi le niveau de la question (savoir-faire à plusieurs niveaux) */
 (function(){
-  const LVL={45:2,46:2,51:2,63:3,83:3,84:3,85:3};
+  const LVL={44:2,45:2,46:2,51:2,63:3,83:3,84:3,85:3};
   document.addEventListener('click',e=>{
     const o=e.target.closest&&e.target.closest('button.opt');
     if(o&&typeof cur!=='undefined'&&cur&&LVL[cur.code]&&P.p[cur.code]&&P.p[cur.code].h){
@@ -3098,7 +3110,7 @@ refreshSide();route();
 <script>
 /* Fiche d'exercices : choix du niveau (« Tous niveaux » ou un niveau précis) pour les savoir-faire qui en proposent */
 (function(){
-  const LVL={45:2,46:2,51:2,63:3,83:3,84:3,85:3};
+  const LVL={44:2,45:2,46:2,51:2,63:3,83:3,84:3,85:3};
   const lvOf=c=>(FS.lv&&FS.lv[c])||0;
   Object.keys(LVL).forEach(c=>{
     const g=G[c];if(!g)return;
